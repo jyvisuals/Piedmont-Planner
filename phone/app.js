@@ -51,8 +51,8 @@ function drawKey() {
 }
 function pickKey(k) {
   if (k === 'f') { flowers = !flowers; save(); drawKey(); return yearList(); }
-  only = only === k ? null : k; drawKey(); if (view === 'year') { yearList(); $('.rows').scrollTop = 0; return; }
-  const j = cur - FIRST, P = $('#pages').children, e = P[j]; [...P].forEach((x, n) => { if (n !== j) x.innerHTML = ''; }); drawPage(j, 1); const top = $('.top', e).offsetHeight; if (e.scrollTop > top) e.scrollTop = top; near(j);
+  only = only === k ? null : k; drawKey(); if (view === 'year') { yearList(); toTop(); return; }
+  const j = cur - FIRST, P = $('#pages').children, e = P[j]; [...P].forEach((x, n) => { if (n !== j) x.innerHTML = ''; }); drawPage(j, 1); toTop(); near(j);
 }
 function pageHTML(a) {
   const i = mod(a), past = a < NOW, mine = log.filter(l => l.s === a);
@@ -67,27 +67,27 @@ function pageHTML(a) {
   const seeds = up.length || (!only && !past && n) ? `<section><h2 class="g-c"><span>Got seed for what’s next?</span></h2>${(more ? up : up.slice(0, 6)).map(u => `<div class="it" style="grid-template-columns:1fr auto"><button class="nm" data-p="${u.p.i}"><span>${esc(buyName(u.p))}</span><small>For ${from(u.a)}</small></button>${haveBuy(u.p)}</div>`).join('')}${more ? '' : `<button class="more" data-open="up">Show ${up.length - 6} more</button>`}${n ? `<button class="wide" data-shop>${n} to buy</button>` : ''}</section>` : '';
   const own = mine.filter(l => l.k.startsWith('own')), wrote = only ? '' : `<section><h2 class="g-c"><span>${past ? 'Forgot something?' : 'Did something else?'}</span></h2>${own.map(l => `<div class="it" style="grid-template-columns:1fr auto"><div class="nm"><span>${esc(l.t)}</span></div><button class="rm" data-rm="${esc(l.k)}">Remove</button></div>`).join('')}<form class="add"><input type="text" id="own${a}" maxlength="140" autocomplete="off" aria-label="Something else you did" placeholder="Fixed the gate"><button>Add</button></form></section>`;
   const back = past && mine.length && !only ? `<section><h2 class="bk"><span>What we did</span><span>${mine.length}</span></h2><ul>${mine.map(l => `<li class="it" style="grid-template-columns:1fr;font-size:20px;font-weight:700">${esc(what(l))}</li>`).join('')}</ul></section>` : '';
-  return `<div class="top" style="background:${TINT[mo(a)]}"><span>${label(a)}</span><b>${days(a)}</b></div>${only ? '' : wxRow(a)}${back}${groups}${chores}${seeds}${wrote}<div class="nx"><button data-go="-1">&lsaquo; ${label(a - 1, 0)}</button><button data-go="1">${label(a + 1, 0)} &rsaquo;</button></div>`;
+  return `<div class="in"><div class="top" style="background:${TINT[mo(a)]}"><span>${label(a)}</span><b>${days(a)}</b></div>${only ? '' : wxRow(a)}${back}${groups}${chores}${seeds}${wrote}<div class="nx"><button data-go="-1">&lsaquo; ${label(a - 1, 0)}</button><button data-go="1">${label(a + 1, 0)} &rsaquo;</button></div></div>`;
 }
 function drawPage(j, force) {
-  const e = $('#pages')?.children[j]; if (!e || (e.firstChild && !force)) return; const a = FIRST + j, y = e.scrollTop; e.innerHTML = pageHTML(a); e.scrollTop = y;
+  const e = $('#pages')?.children[j]; if (!e || (e.firstChild && !force)) return; const a = FIRST + j, y = e.firstChild ? e.scrollTop : off; e.innerHTML = pageHTML(a); setY(e, y);
   $$('[data-p]', e).forEach(b => b.onclick = () => plant(+b.dataset.p));
   $$('[data-tk]', e).forEach(b => b.onclick = () => { const k = b.dataset.tk; tick(k, GK[k.split('|')[0]]?.past || b.dataset.tx, a); drawPage(j, 1); });
   $$('[data-open]', e).forEach(b => b.onclick = () => { wideOpen[a + b.dataset.open] = 1; drawPage(j, 1); });
-  $$('[data-go]', e).forEach(b => b.onclick = () => { const t = j + +b.dataset.go; if (t < 0 || t >= COUNT) return; drawPage(t); $('#pages').children[t].scrollTop = 0; $('#pages').scrollTo({ left: t * v.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
+  $$('[data-go]', e).forEach(b => b.onclick = () => { const t = j + +b.dataset.go; if (t < 0 || t >= COUNT) return; drawPage(t); setY($('#pages').children[t], off); $('#pages').scrollTo({ left: t * v.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
   $$('[data-wx]', e).forEach(b => b.onclick = () => wxSheet(a)); $$('[data-shop]', e).forEach(b => b.onclick = () => { view = 'seeds'; draw(); });
   $$('[data-seed]', e).forEach(b => b.onclick = () => { setSeed(b.dataset.seed); drawPage(j, 1); });
   $$('[data-rm]', e).forEach(b => b.onclick = () => { log = log.filter(l => l.k !== b.dataset.rm); save(); drawPage(j, 1); });
   $$('.add', e).forEach(f => f.onsubmit = ev => { ev.preventDefault(); const t = $('input', f).value.trim(); if (t) { log.push({ k: 'own' + Date.now(), t, s: a, at: +clock() }); save(); drawPage(j, 1); } });
 }
-const near = j => { drawPage(j); drawPage(j - 1); drawPage(j + 1); };
+const near = j => { for (const k of [j, j - 1, j + 1]) { drawPage(k); const e = $('#pages').children[k]; if (e && FIRST + k !== cur && e.scrollTop <= tuck && e.scrollTop !== off) setY(e, off); } };
 const setSeed = s => { const [i, k] = s.split(':'); seed[i] === k ? delete seed[i] : seed[i] = k; save(); };
 function pageView() {
   v.innerHTML = `<div class="view"><div id="pages">${'<div class="pg scroll"></div>'.repeat(COUNT)}</div></div>`; const P = $('#pages'), j0 = cur - FIRST;
-  [...P.children].forEach((e, j) => e.setAttribute('aria-label', label(FIRST + j))); near(j0); P.scrollLeft = j0 * P.clientWidth; near(j0);
-  P.onscroll = () => { const j = Math.max(0, Math.min(COUNT - 1, Math.round(P.scrollLeft / P.clientWidth))); near(j); if (FIRST + j !== cur) { cur = FIRST + j; bar(); } };
+  [...P.children].forEach((e, j) => e.setAttribute('aria-label', label(FIRST + j))); near(j0); P.scrollLeft = j0 * P.clientWidth;
+  P.onscroll = () => { const j = Math.max(0, Math.min(COUNT - 1, Math.round(P.scrollLeft / P.clientWidth))); near(j); if (FIRST + j !== cur) { cur = FIRST + j; bar(); const e = P.children[j]; if (e.scrollTop <= tuck) setY(e, off); } };
 }
-function goTo(a) { cur = Math.max(FIRST, Math.min(FIRST + COUNT - 1, a)); if (view === 'page') { const j = cur - FIRST, P = $('#pages'); near(j); P.children[j].scrollTop = 0; P.scrollLeft = j * P.clientWidth; bar(); } else { bar(); yearList(); } }
+function goTo(a) { cur = Math.max(FIRST, Math.min(FIRST + COUNT - 1, a)); if (view === 'page') { const j = cur - FIRST, P = $('#pages'); near(j); setY(P.children[j], off); P.scrollLeft = j * P.clientWidth; bar(); } else { bar(); yearList(); } }
 
 /* ---- the year view ---- */
 /* how well a plant fits what was typed: 3 the name starts with it, 2 a word in the name does, 1 a variety does */
@@ -102,9 +102,9 @@ function yearView() {
 }
 function yearList() {
   const L = PL.filter(p => show(p) && (!only || p.on[only].some(Boolean))), wait = p => doing(p).length ? 0 : Math.min(...(only ? [only] : G.map(g => g.k)).map(k => nextOf(p, k, cur)));
-  const S = [[label(cur), p => !wait(p)], [cur === NOW ? 'Next two months' : 'The two months after', p => wait(p) > 0 && wait(p) <= 4], ['Later', p => wait(p) > 4]], R = $('.rows'), y = R.scrollTop;
-  R.innerHTML = S.map(([t, f]) => { const a = L.filter(f).sort((m, n) => wait(m) - wait(n) || byName(m, n)); return a.length ? `<h2${t === label(cur) ? ` style="background:${TINT[mo(cur)]}"` : ''}>${t === label(cur) ? head(a.length) : `<span>${t}</span><span>${a.length}</span>`}</h2>${a.map(p => { const w = wait(p), g = w && w < 99 ? G.find(g => (!only || only === g.k) && nextOf(p, g.k, cur) === w) : null; return `<button class="rw${w ? ' off' : ''}" data-p="${p.i}"><span><b>${esc(p.n)}</b><em>${w ? (g ? `${g.verb === 'Greenhouse' ? 'Greenhouse' : g.verb} ${cut(from(cur + w))}` : '') : status(p)}</em></span>${strip(p, 20, only)}</button>`; }).join('')}` : ''; }).join('');
-  R.scrollTop = y; $$('[data-p]', R).forEach(b => b.onclick = () => plant(+b.dataset.p));
+  const S = [[label(cur), p => !wait(p)], [cur === NOW ? 'Next two months' : 'The two months after', p => wait(p) > 0 && wait(p) <= 4], ['Later', p => wait(p) > 4]], R = $('.rows'), y = R.firstChild ? R.scrollTop : off;
+  R.innerHTML = '<div class="in">' + S.map(([t, f]) => { const a = L.filter(f).sort((m, n) => wait(m) - wait(n) || byName(m, n)); return a.length ? `<h2${t === label(cur) ? ` style="background:${TINT[mo(cur)]}"` : ''}>${t === label(cur) ? head(a.length) : `<span>${t}</span><span>${a.length}</span>`}</h2>${a.map(p => { const w = wait(p), g = w && w < 99 ? G.find(g => (!only || only === g.k) && nextOf(p, g.k, cur) === w) : null; return `<button class="rw${w ? ' off' : ''}" data-p="${p.i}"><span><b>${esc(p.n)}</b><em>${w ? (g ? `${g.verb === 'Greenhouse' ? 'Greenhouse' : g.verb} ${cut(from(cur + w))}` : '') : status(p)}</em></span>${strip(p, 20, only)}</button>`; }).join('')}` : ''; }).join('') + '</div>';
+  setY(R, y); $$('[data-p]', R).forEach(b => b.onclick = () => plant(+b.dataset.p));
 }
 /* while a finger drags the months, only words and weights change; the list re-sorts on release */
 const live = () => $$('.rw').forEach(b => { const p = PL[b.dataset.p], s = status(p); $('em', b).textContent = s; b.classList.toggle('off', !s); });
@@ -117,8 +117,8 @@ function swipeYear(el) {
   let g = null, raf = 0, ate = 0;
   const move = (w, x) => { place(w, x); const a = Math.max(FIRST, Math.min(FIRST + COUNT - 1, Math.round(w + x))); say2(a, x); if (a !== cur) { cur = a; W = Math.round(w); bar(1); live(); liveHead(); } };
   const settle = row => {
-    tip.hidden = true; home.style.visibility = ''; el.classList.remove('pan'); bar(); const R = $('.rows'), top = R.scrollTop < 50, was = new Map($$('.rw').map(b => [b.dataset.p, b.getBoundingClientRect().top])); yearList();
-    const mine = row && $(`.rw[data-p="${row}"]`); R.scrollTop = top || !mine ? (top ? 0 : R.scrollTop) : R.scrollTop + mine.getBoundingClientRect().top - was.get(row);
+    tip.hidden = true; home.style.visibility = ''; el.classList.remove('pan'); bar(); const R = $('.rows'), top = R.scrollTop < tuck + 50, was = new Map($$('.rw').map(b => [b.dataset.p, b.getBoundingClientRect().top])); yearList();
+    const mine = row && $(`.rw[data-p="${row}"]`); setY(R, top ? off : !mine ? R.scrollTop : R.scrollTop + mine.getBoundingClientRect().top - was.get(row));
     if (calm()) return; const box = R.getBoundingClientRect(), seen = y => y > box.top - 60 && y < box.bottom;
     $$('.rw').forEach(b => { const y = b.getBoundingClientRect().top, o = was.get(b.dataset.p); if (o === undefined || Math.abs(o - y) < 2 || !seen(y)) return; b.animate(seen(o) ? [{ transform: `translateY(${o - y}px)` }, { transform: 'none' }] : [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,.8,.3,1)' }); });
   };
@@ -141,26 +141,57 @@ function swipeYear(el) {
 
 /* ---- the month bar ---- */
 const ruler = $('#ruler'), tip = $('#tip'), home = $('#home');
-home.onclick = () => { if (view === 'year') W = NOW - NOW % 2 - 2; goTo(NOW); if (view === 'year') $('.rows').scrollTop = 0; };
+home.onclick = () => { if (view === 'year') W = NOW - NOW % 2 - 2; goTo(NOW); toTop(); };
 const place = (w, x) => { const c = $('#app').style; c.setProperty('--w', mod(w)); c.setProperty('--n', w - NOW); c.setProperty('--x', x / 24 * 100); };
 function bar(still) {
   if (cur < W) W = cur - cur % 2; if (cur >= W + 24) W = cur - cur % 2 - 22;
   if (!ruler.firstChild) ruler.innerHTML = `<div class="cl2"><div class="tr">${[...Array(24)].map((_, j) => `<span style="background:${TINT[j % 12]}"><b>${MON[j % 12][0]}</b></span>`).join('')}</div><div class="fx2"><u></u></div></div><i></i>`;
-  if (!still) place(W, cur - W); $$('#ruler span').forEach((e, j) => e.classList.toggle('on', j % 12 === mo(cur))); ruler.hidden = keyBox.hidden = view === 'seeds' || view === 'diary'; home.hidden = ruler.hidden || cur === NOW; if (!ruler.hidden) drawKey(); else topColor(view === 'seeds' ? '#FFD84D' : '#FF9FBA'); $('#tabs').style.borderTopWidth = ruler.hidden ? 0 : ''; ruler.setAttribute('aria-valuemin', 0); ruler.setAttribute('aria-valuemax', COUNT - 1); ruler.setAttribute('aria-valuenow', cur - FIRST); ruler.setAttribute('aria-valuetext', label(cur));
+  if (!still) place(W, cur - W); $$('#ruler span').forEach((e, j) => e.classList.toggle('on', j % 12 === mo(cur))); ruler.hidden = keyBox.hidden = view === 'seeds' || view === 'diary'; home.hidden = ruler.hidden || cur === NOW; if (!ruler.hidden) drawKey(); else topColor(view === 'seeds' ? '#FFD84D' : '#FF9FBA'); barBox.dataset.v = view; ruler.setAttribute('aria-valuemin', 0); ruler.setAttribute('aria-valuemax', COUNT - 1); ruler.setAttribute('aria-valuenow', cur - FIRST); ruler.setAttribute('aria-valuetext', label(cur));
   $$('#tabs [data-view]').forEach(b => b.dataset.view === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
 }
+/* ---- the menu: views, filters and months. It lives above the top of whatever you're reading.
+   Scroll up and it slides down over the page. Scroll down and it goes. On the year, the months stay, because they label the strips ---- */
+const barBox = $('#bar');
+let off = 0, tuck = 0, touching = 0, still = 0; /* off: how far it's slid away. tuck: all the way */
+const lastY = new WeakMap(), setY = (e, y) => { e.scrollTop = y; lastY.set(e, e.scrollTop); };
+const pane = () => view === 'page' ? $('#pages')?.children[cur - FIRST] : $(view === 'year' ? '.rows' : '#book');
+const slide = (n, ease) => { off = n; barBox.classList.toggle('ease', !!ease); barBox.style.transform = `translateY(${-n}px)`; };
+const sizeUp = () => { const h = barBox.offsetHeight, pin = view === 'year' ? ruler.offsetHeight + 3 : 0, c = $('#main').style; tuck = h - pin; c.setProperty('--bar', h + 'px'); c.setProperty('--tuck', tuck + 'px'); c.setProperty('--pin', pin + 'px'); };
+const toTop = () => { const e = pane(); if (e) setY(e, off); };
+const hideMenu = ease => { const e = pane(); slide(tuck, ease); if (e && e.scrollTop < tuck) setY(e, tuck); };
+const showMenu = () => slide(0, 1);
+$('#main').addEventListener('scroll', ev => {
+  const e = ev.target; if (e !== pane()) return;
+  const y = Math.max(0, Math.min(e.scrollHeight - e.clientHeight, e.scrollTop)), d = y - (lastY.get(e) ?? y); lastY.set(e, y);
+  const to = Math.max(0, Math.min(tuck, y, off + d)); if (to !== off) slide(to); clearTimeout(still); still = setTimeout(rest, 130);
+}, true);
+/* never leave it half out */
+function rest() {
+  const e = pane(); if (touching || !e || off <= 0 || off >= tuck) return; const to = off < tuck * .6 ? 0 : tuck;
+  if (e.scrollTop <= tuck) e.scrollTo({ top: to, behavior: calm() ? 'auto' : 'smooth' }); else slide(to, 1);
+}
+$('#main').addEventListener('touchstart', () => { touching = 1; barBox.classList.remove('ease'); }, { passive: true });
+for (const t of ['touchend', 'touchcancel']) addEventListener(t, e => { if (e.touches.length) return; touching = 0; clearTimeout(still); still = setTimeout(rest, 130); }, { passive: true });
+barBox.addEventListener('focusin', e => { if (off && e.target.matches(':focus-visible')) showMenu(); });
+/* the very first time, show where it lives and then tuck it away */
+function peek() {
+  if (box.get('pp-peek', 0)) return; box.set('pp-peek', 1); slide(0); toTop(); let left = 0; addEventListener('pointerdown', () => { left = 1; }, { once: true });
+  setTimeout(() => { const e = pane(); if (left || !e || off || e.scrollTop) return; e.scrollTo({ top: tuck, behavior: calm() ? 'auto' : 'smooth' }); }, 1600);
+}
+document.fonts?.ready.then(() => { const away = off >= tuck; sizeUp(); if (away) hideMenu(); });
+
 let drag = 0;
 const say2 = (a, j) => { const w = ruler.clientWidth; tip.hidden = false; home.style.visibility = 'hidden'; tip.textContent = label(a); tip.style.left = Math.max(104, Math.min(w - 104, (j + .5) / 24 * w)) + 'px'; };
 const hit = e => { const b = ruler.getBoundingClientRect(), j = Math.max(0, Math.min(23, Math.floor((e.clientX - b.left) / b.width * 24))), a = W + j; say2(a, j); if (a === cur || a >= FIRST + COUNT) return; cur = a; if (view === 'page') goTo(a); else { bar(); live(); liveHead(); } };
 ruler.onpointerdown = e => { drag = 1; ruler.setPointerCapture(e.pointerId); if (view === 'page') $('#pages').style.scrollSnapType = 'none'; hit(e); };
 ruler.onpointermove = e => drag && hit(e);
-ruler.onpointerup = ruler.onpointercancel = () => { if (!drag) return; drag = 0; tip.hidden = true; home.style.visibility = ''; if (view === 'page') { const P = $('#pages'); P.style.scrollSnapType = ''; P.scrollLeft = (cur - FIRST) * P.clientWidth; } else { yearList(); $('.rows').scrollTop = 0; } };
+ruler.onpointerup = ruler.onpointercancel = () => { if (!drag) return; drag = 0; tip.hidden = true; home.style.visibility = ''; if (view === 'page') { const P = $('#pages'); P.style.scrollSnapType = ''; P.scrollLeft = (cur - FIRST) * P.clientWidth; } else { yearList(); toTop(); } };
 ruler.onkeydown = e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); goTo(cur + d); } };
-$$('#tabs [data-view]').forEach(b => b.onclick = () => { if (b.dataset.view === view) { if (view === 'page') goTo(NOW); else if (view !== 'year') $('#book').scrollTo(0, 0); else { only = null; cur = NOW; W = NOW - NOW % 2 - 2; bar(); yearView(); } return; } view = b.dataset.view; draw(); });
+$$('#tabs [data-view]').forEach(b => b.onclick = () => { if (b.dataset.view === view) { if (view === 'page') goTo(NOW); else if (view !== 'year') toTop(); else { only = null; cur = NOW; W = NOW - NOW % 2 - 2; bar(); yearView(); } return; } view = b.dataset.view; draw(); });
 
 /* ---- find: the box sits by the thumb and the best match sits right above it ---- */
 const found = $('#hits'), fq = $('#q');
-function finding(on) { $('#find').hidden = found.hidden = !on; $('#tabs').hidden = on; if (on) { ruler.hidden = keyBox.hidden = home.hidden = true; topColor('#fff'); fq.value = q = ''; showHits(); fq.focus(); } else { fq.blur(); fit(); bar(); } }
+function finding(on) { $('#find').hidden = found.hidden = !on; if (on) { topColor('#fff'); fq.value = q = ''; showHits(); fq.focus(); } else { fq.blur(); fit(); bar(); } }
 function showHits() {
   const t = q.trim().toLowerCase(), L = PL.filter(p => !t || fits(p, t)).sort((a, b) => t ? fits(a, t) - fits(b, t) || byName(b, a) : byName(a, b)), was = cur; cur = NOW;
   const o = only; only = null; found.innerHTML = L.map(p => { const v = t && fits(p, t) === 1 && p.v.find(x => x[0].toLowerCase().includes(t)); const n = Math.min(...G.map(g => nextOf(p, g.k, NOW))), g = G.find(g => nextOf(p, g.k, NOW) === n); return `<button class="rw" data-p="${p.i}"><span><b>${esc(p.n)}</b><em>${v ? esc(v[0]) : status(p) || (n < 99 ? `${g.verb} ${cut(from(NOW + n))}` : '')}</em></span>${strip(p, 20)}</button>`; }).join('') || `<p class="none">No plant or variety called “${esc(q)}.”</p>`; only = o; cur = was;
@@ -225,13 +256,13 @@ function plant(i) {
 const opens = p => { const ks = fromSeed(p) ? ['si', 's', 'g'] : ['t']; if (ks.some(k => p.on[k][mod(NOW)])) return 0; for (let j = 1; j < 24; j++) if (ks.some(k => p.on[k][mod(NOW + j)])) return j; return 99; };
 let allSeeds = 0;
 function seedsView() {
-  const old = $('#book'), y = old ? old.scrollTop : 0, L = buying(), rest = PL.filter(p => show(p) && opens(p) < 99), G2 = []; for (let j = 0; j < 24; j++) { const a = rest.filter(p => opens(p) === j).sort(byName); if (a.length) G2.push([j, a]); }
+  const old = $('#book'), y = old ? old.scrollTop : off, L = buying(), rest = PL.filter(p => show(p) && opens(p) < 99), G2 = []; for (let j = 0; j < 24; j++) { const a = rest.filter(p => opens(p) === j).sort(byName); if (a.length) G2.push([j, a]); }
   const some = allSeeds ? G2 : G2.filter(g => g[0] < 5), left = G2.filter(g => !some.includes(g)).reduce((n, g) => n + g[1].length, 0);
-  v.innerHTML = `<div class="view"><div class="pg scroll" id="book"><div class="top" style="background:#FFD84D"><span>To buy</span><b>${L.length}</b>${L.length ? '<button id="cp">Copy the list</button>' : ''}</div>
+  v.innerHTML = `<div class="view"><div class="pg scroll" id="book"><div class="in"><div class="top" style="background:#FFD84D"><span>To buy</span><b>${L.length}</b>${L.length ? '<button id="cp">Copy the list</button>' : ''}</div>
   ${L.length ? `<section class="get">${L.map(p => `<div class="it" style="grid-template-columns:1fr auto"><button class="nm" data-p="${p.i}"><span>${esc(buyName(p))}</span>${p.v.length ? `<small>${esc(p.v.slice(0, 3).map(x => x[0]).join(', '))}</small>` : ''}</button><button class="rm" data-got="${p.i}">Got it</button></div>`).join('')}</section>` : '<section><p class="say">Nothing on the list. Go down the year and tap Buy for anything you’re out of.</p></section>'}
   ${some.map(([j, a]) => `<section><h2 class="g-c"><span>${j ? `Need by ${from(NOW + j)}` : 'Need now'}</span><span>${a.length}</span></h2>${a.map(p => `<div class="it" style="grid-template-columns:1fr auto" data-r="${p.i}"><button class="nm" data-p="${p.i}"><span>${esc(buyName(p))}</span></button>${haveBuy(p)}</div>`).join('')}</section>`).join('')}
-  ${left ? `<section><button class="more" id="all">Show the other ${left}, through next fall</button></section>` : ''}</div></div>`;
-  const B = $('#book'); B.scrollTop = y;
+  ${left ? `<section><button class="more" id="all">Show the other ${left}, through next fall</button></section>` : ''}</div></div></div>`;
+  const B = $('#book'); setY(B, y);
   $$('[data-p]', B).forEach(b => b.onclick = () => plant(+b.dataset.p)); if ($('#all')) $('#all').onclick = () => { allSeeds = 1; seedsView(); };
   $$('[data-got]', B).forEach(b => b.onclick = () => { seed[b.dataset.got] = 'have'; save(); seedsView(); });
   /* the list above grows when you tap Buy; keep the tapped row under the thumb */
@@ -239,13 +270,13 @@ function seedsView() {
   const c = $('#cp'); if (c) c.onclick = async () => { const t = L.map(p => buyName(p) + (p.v.length ? ': ' + p.v.slice(0, 3).map(x => x[0]).join(', ') : '')).join('\n'); try { await navigator.clipboard.writeText(t); c.textContent = 'Copied'; } catch { $('.get').insertAdjacentHTML('afterbegin', `<textarea readonly rows="6" aria-label="Shopping list to copy" style="width:100%;font:16px/1.45 inherit;margin:12px 0;border:3px solid #14121A;padding:8px">${esc(t)}</textarea>`); c.remove(); $('.get textarea').select(); } };
 }
 function diaryView() {
-  const y = $('#book') ? $('#book').scrollTop : 0, S = [...new Set(log.map(l => l.s))].sort((a, b) => b - a), Y = yr(NOW), n = log.filter(l => yr(l.s) === Y).length;
+  const y = $('#book') ? $('#book').scrollTop : off, S = [...new Set(log.map(l => l.s))].sort((a, b) => b - a), Y = yr(NOW), n = log.filter(l => yr(l.s) === Y).length;
   const day = l => { const d = new Date(l.at), a = d.getFullYear() * 24 + d.getMonth() * 2 + (d.getDate() > 15 ? 1 : 0); return a === l.s ? MON[d.getMonth()] + ' ' + d.getDate() : ''; };
-  v.innerHTML = `<div class="view"><div class="pg scroll" id="book"><div class="top" style="background:#FF9FBA"><span>${n === 1 ? 'Thing' : 'Things'} we did in ${Y}</span><b>${n}</b></div>
+  v.innerHTML = `<div class="view"><div class="pg scroll" id="book"><div class="in"><div class="top" style="background:#FF9FBA"><span>${n === 1 ? 'Thing' : 'Things'} we did in ${Y}</span><b>${n}</b></div>
   <section><form class="add"><input type="text" id="own" maxlength="140" autocomplete="off" aria-label="Something you did today" placeholder="What did you do today?"><button>Add</button></form></section>
   ${S.map(a => `<section><h2 class="g-c" style="padding:0;display:block"><button data-at="${a}" style="width:100%;min-height:48px;padding:0 18px;display:flex;justify-content:space-between;align-items:center"><span>${label(a)}</span><span>${log.filter(l => l.s === a).length}</span></button></h2>${log.filter(l => l.s === a).sort((m, k) => k.at - m.at).map(l => `<div class="it" style="grid-template-columns:1fr auto"><div class="nm"><span>${esc(what(l))}</span>${day(l) ? `<small>${day(l)}</small>` : ''}</div><button class="rm" data-rm="${l.at}" aria-label="Remove ${esc(what(l))}">Remove</button></div>`).join('')}</section>`).join('') || '<section><p class="say">Nothing yet. Tick anything off and it lands here with the date.</p></section>'}
-  <section><h2 class="g-c"><span>Keep it safe</span></h2><p class="say" style="font-size:17px">${phone ? 'Saved on this iPhone, and in its backups.' : 'Kept in this browser on this device, so save a copy now and then.'}</p><div class="acts" style="padding-bottom:12px"><button id="out">Save a copy</button><button id="in">Bring one back</button></div><div id="bk"></div></section></div></div>`;
-  $('#book').scrollTop = y; $('.add').onsubmit = e => { e.preventDefault(); const t = $('#own').value.trim(); if (t) { log.push({ k: 'own' + Date.now(), t, s: NOW, at: +clock() }); tell({ do: 'tap' }); save(); diaryView(); } };
+  <section><h2 class="g-c"><span>Keep it safe</span></h2><p class="say" style="font-size:17px">${phone ? 'Saved on this iPhone, and in its backups.' : 'Kept in this browser on this device, so save a copy now and then.'}</p><div class="acts" style="padding-bottom:12px"><button id="out">Save a copy</button><button id="in">Bring one back</button></div><div id="bk"></div></section></div></div></div>`;
+  setY($('#book'), y); $('.add').onsubmit = e => { e.preventDefault(); const t = $('#own').value.trim(); if (t) { log.push({ k: 'own' + Date.now(), t, s: NOW, at: +clock() }); tell({ do: 'tap' }); save(); diaryView(); } };
   $$('[data-rm]').forEach(b => b.onclick = () => { log = log.filter(l => l.at !== +b.dataset.rm); save(); diaryView(); });
   $$('#book [data-at]').forEach(b => b.onclick = () => { cur = Math.max(FIRST, +b.dataset.at); view = 'page'; draw(); });
   $('#out').onclick = saveCopy; $('#in').onclick = () => bringBack();
@@ -275,8 +306,8 @@ function bringBack(given) {
 }
 const VIEWS = { page: () => pageView(), year: () => yearView(), seeds: () => seedsView(), diary: () => diaryView() };
 addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (sheet.classList.contains('on')) shut(); else if (!found.hidden) finding(0); });
-function draw() { v.innerHTML = ''; bar(); VIEWS[view](); }
-draw();
+function draw() { v.innerHTML = ''; bar(); sizeUp(); off = tuck; VIEWS[view](); hideMenu(1); }
+draw(); peek();
 
 /* ---- weather: from the iPhone app, or straight from Open-Meteo, or from a copy saved for this page ---- */
 function setWeather(x) { if (!x || !Array.isArray(x.days) || !Number.isFinite(x.at) || x.at <= (wx?.at || 0)) return; wx = x; if (!phone) box.set('pp-wx', x); if (sheet.classList.contains('on')) { if (sheet.dataset.n === 'Frost and soil') wxSheet(NOW); return; } if (view === 'page') drawPage(NOW - FIRST, 1); }
@@ -298,5 +329,5 @@ window.plannerApp = {
 /* left open overnight, start fresh on the new day. Otherwise just look for newer weather */
 const born = iso(clock());
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (iso(clock()) !== born && !window.claude) location.reload(); else if (old()) getWeather(); });
-let rw = innerWidth; addEventListener('resize', () => { if (innerWidth !== rw) { rw = innerWidth; if (view === 'page') { const P = $('#pages'); P.scrollLeft = (cur - FIRST) * P.clientWidth; } } });
+let rw = innerWidth; addEventListener('resize', () => { if (innerWidth !== rw) { rw = innerWidth; sizeUp(); hideMenu(); if (view === 'page') { const P = $('#pages'); P.scrollLeft = (cur - FIRST) * P.clientWidth; } } });
 }

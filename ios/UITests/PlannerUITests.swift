@@ -28,6 +28,16 @@ final class PlannerUITests: XCTestCase {
 
     private var web: XCUIElement { app.webViews.firstMatch }
     private func button(_ starts: String) -> XCUIElement { web.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", starts)).firstMatch }
+    /// The menu hides above the page until you scroll up. Pull down gently from the middle, then press.
+    private func menu(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
+        for _ in 0..<3 where !button(name).isHittable {
+            web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).press(forDuration: 0.05, thenDragTo: web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)))
+            sleep(1)
+        }
+        XCTAssertTrue(button(name).isHittable, "\(name) in the menu", file: file, line: line)
+        button(name).tap()
+    }
+
     private func words(_ has: String) -> XCUIElement { web.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", has)).firstMatch }
 
     func testAWeekInTheGarden() {
@@ -44,8 +54,8 @@ final class PlannerUITests: XCTestCase {
         app.terminate()
         app.launchEnvironment["PLANNER_RESET"] = nil
         app.launch()
-        XCTAssertTrue(button("Diary").waitForExistence(timeout: 20))
-        button("Diary").tap()
+        XCTAssertTrue(words("Late December").waitForExistence(timeout: 20))
+        menu("Diary")
         XCTAssertTrue(words("Started bulb onions indoors").waitForExistence(timeout: 5), "the diary survives quitting")
         shot("2-diary")
 
@@ -67,22 +77,30 @@ final class PlannerUITests: XCTestCase {
     func testGettingAround() {
         app.launch()
         XCTAssertTrue(words("Late December").waitForExistence(timeout: 20))
+        sleep(3)
+        shot("5-menu-tucked-away")
+        web.swipeUp()
+        XCTAssertFalse(button("Whole year").isHittable, "reading down keeps the menu away")
+        web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).press(forDuration: 0.05, thenDragTo: web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)))
+        sleep(1)
+        XCTAssertTrue(button("Whole year").isHittable, "scrolling up brings it back")
+        shot("5-menu-back")
         web.swipeLeft()
         XCTAssertTrue(button("Back to now").waitForExistence(timeout: 5), "a swipe turns the page")
         shot("5-next-page")
         button("Back to now").tap()
-        button("Whole year").tap()
+        menu("Whole year")
         sleep(1)
         shot("6-year")
-        button("Seeds").tap()
+        menu("Seeds")
         sleep(1)
         shot("7-seeds")
-        button("Two weeks").tap()
+        menu("Two weeks")
         button("Cover the beds tonight").tap()
         XCTAssertTrue(words("The next").waitForExistence(timeout: 5))
         shot("8-frost")
         button("Close").tap()
-        button("Find").tap()
+        menu("Find")
         let find = web.searchFields.firstMatch.exists ? web.searchFields.firstMatch : web.textFields.firstMatch
         XCTAssertTrue(find.waitForExistence(timeout: 5))
         find.typeText("kal")

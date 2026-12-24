@@ -13,14 +13,17 @@ button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
 h1,h2,h3,p,ul{margin:0;padding:0}li{list-style:none}
 :focus-visible{outline:3px solid #1F5BFF;outline-offset:-3px}
 .scroll{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-#v{flex:1;position:relative;overflow:hidden;background:#fff}
+#main{flex:1;position:relative;overflow:hidden;background:#fff}
+#v{position:absolute;inset:0;overflow:hidden;padding-bottom:env(safe-area-inset-bottom)}
+/* what scrolls: room at the top for the menu, and always enough length to tuck it away */
+.in{padding-top:var(--bar,0px);min-height:calc(100% + var(--tuck,0px))}
 .view{position:absolute;inset:0;display:flex;flex-direction:column}
 .g-si{background:#6DB3FF}.g-s{background:#74C947}.g-g{background:#4CC9BD}.g-t{background:#B49CFF}.g-h{background:#FFC02E}.g-c{background:#D9D5E3}
 input[type=text]{width:100%;min-height:50px;font-size:18px;padding:0 12px;border:3px solid #14121A;background:#fff;-webkit-appearance:none;appearance:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* the color key: counts on a page, a filter in both views */
-.key{display:flex;background:#fff;border-bottom:3px solid #14121A}
+.key{display:flex;background:#fff;border-top:3px solid #14121A}
 .key button{flex:1 1 0;min-height:58px;text-align:center;font-weight:700;font-size:15px;line-height:1;border-left:2px solid #14121A;padding:4px 0 5px}
 .key .z{background:#fff;color:#5C566B}.g-f{background:#FF9FBA}
 .key button:first-child{border-left:0}
@@ -77,8 +80,8 @@ input[type=text]{width:100%;min-height:50px;font-size:18px;padding:0 12px;border
 
 /* the year */
 .yr{touch-action:pan-y}.yr .rows{flex:1;position:relative;touch-action:pan-y}.yr.pan{cursor:grabbing;user-select:none;-webkit-user-select:none}
-.yr h2{position:sticky;top:0;background:#fff;z-index:3;font-size:23px;font-weight:800;letter-spacing:-.01em;padding:13px 18px 8px;line-height:1.05;display:flex;justify-content:space-between}
-.yr .rows{padding-bottom:64px}
+.yr h2{position:sticky;top:var(--pin,0px);background:#fff;z-index:3;font-size:23px;font-weight:800;letter-spacing:-.01em;padding:13px 18px 8px;line-height:1.05;display:flex;justify-content:space-between}
+.yr .in{padding-bottom:64px}
 .rw{display:block;width:100%;border-top:1px solid #D5D2DC;padding:7px 0 0}
 .rw>span:not(.sp){display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 18px 5px}
 .rw b{font-weight:700;font-size:19px;line-height:1.15}
@@ -92,20 +95,22 @@ input[type=text]{width:100%;min-height:50px;font-size:18px;padding:0 12px;border
 .sp::after{content:'';position:absolute;top:-3px;bottom:-2px;left:calc(var(--x) * 1%);width:calc(100%/24);border:3px solid #14121A;pointer-events:none}
 .none{padding:18px;font-size:19px}
 
-/* months: the same bar under both views */
-#home{position:absolute;right:0;bottom:calc(100% + 3px);background:#14121A;color:#fff;font-weight:800;font-size:18px;min-height:50px;padding:0 18px}
-#find{display:flex;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}#find button{flex:none;min-width:84px;text-align:center;font-weight:800;background:#14121A;color:#fff}#find input{font-size:20px;min-height:54px}
+/* the menu: slides down from the top when you scroll up, and leaves when you scroll down */
+#home{position:absolute;z-index:4;right:0;bottom:env(safe-area-inset-bottom);background:#14121A;color:#fff;font-weight:800;font-size:18px;min-height:50px;padding:0 18px}
+#find{position:absolute;inset:auto 0 0;z-index:7;background:#fff;border-top:3px solid #14121A;display:flex;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}#find button{flex:none;min-width:84px;text-align:center;font-weight:800;background:#14121A;color:#fff}#find input{font-size:20px;min-height:54px}
 #hits{position:absolute;inset:env(safe-area-inset-top) 0 calc(81px + env(safe-area-inset-bottom));background:#fff;z-index:6;display:flex;flex-direction:column}#hits>:first-child{margin-top:auto}#hits .rw:first-child{border-top:0}
 #look{flex:0 0 56px!important;display:flex;align-items:center;justify-content:center;border-left:3px solid #14121A}
-#bar{flex:none;border-top:3px solid #14121A;background:#fff;position:relative;z-index:5}
-#ruler{height:54px;position:relative;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+#bar{position:absolute;inset:0 0 auto;border-bottom:3px solid #14121A;background:#fff;z-index:5;will-change:transform}
+#bar.ease{transition:transform .2s cubic-bezier(.2,.8,.3,1)}
+#bar[data-v=year] #ruler{height:42px}#bar[data-v=year] #ruler span{padding-top:9px}#bar[data-v=year] #ruler span.on::before{top:9px}#bar[data-v=year] #ruler>i{height:12px}
+#ruler{border-top:3px solid #14121A;height:57px;position:relative;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
 #ruler .tr{height:100%;display:grid;grid-template-columns:repeat(24,1fr)}
 #ruler span{position:relative;padding-top:13px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
 #ruler span.on{color:#fff}#ruler span.on::before{content:'';position:absolute;inset:13px 0 0;background:#14121A;z-index:0}#ruler b{position:relative;z-index:1}
 #ruler>i{position:absolute;top:-3px;height:17px;width:calc(100%/24);left:calc(var(--x) * 1%);background:#14121A}
 #ruler u{position:absolute;left:0;z-index:2;bottom:0;height:8px;width:calc(100%/24);background:#D4150A}
-#tip{position:absolute;bottom:calc(100% + 8px);background:#14121A;color:#fff;font-weight:800;font-size:19px;padding:9px 14px;white-space:nowrap;pointer-events:none;transform:translateX(-50%)}
-#tabs{display:flex;border-top:3px solid #14121A;padding-bottom:env(safe-area-inset-bottom);background:#fff}
+#tip{position:absolute;top:calc(100% + 11px);background:#14121A;color:#fff;font-weight:800;font-size:19px;padding:9px 14px;white-space:nowrap;pointer-events:none;transform:translateX(-50%)}
+#tabs{display:flex;background:#fff}
 #tabs button{flex:1 1 auto;min-height:56px;text-align:center;font-weight:800;font-size:min(17px,4.35vw)}
 #tabs [aria-current=page]{background:#14121A;color:#fff}
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Piedmont Planner app</title>
-<meta name="claude:search" content="The phone version of the Piedmont Planner planting calendar for the North Carolina Piedmont. One view is a page for every two weeks with what to start, sow, transplant and harvest plus garden chores. The other shows the whole year for 83 plants as colored strips. Filters, months and search sit in reach of a thumb. It shows frost, soil temperature and rain, plant pages, a seed list and a diary with backup.">
+<meta name="claude:search" content="The phone version of the Piedmont Planner planting calendar for the North Carolina Piedmont. One view is a page for every two weeks with what to start, sow, transplant and harvest plus garden chores. The other shows the whole year for 83 plants as colored strips. The menu, filters and months slide away while reading and come back on scrolling up. It shows frost, soil temperature and rain, plant pages, a seed list and a diary with backup.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14121A">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,15 +12,17 @@
 </head>
 <body>
 <div id="app">
-  <main id="v"></main>
-  <nav id="bar" aria-label="Time">
-    <div id="tip" hidden></div>
-    <button id="home" hidden>Back to now</button>
-    <div id="key" class="key" role="group" aria-label="Show just one kind"></div>
-    <div id="ruler" role="slider" tabindex="0" aria-label="Which two weeks"></div>
-    <div id="tabs"><button data-view="page">Two weeks</button><button data-view="year">Whole year</button><button data-view="seeds">Seeds</button><button data-view="diary">Diary</button><button id="look" aria-label="Find a plant"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path d="M15.5 15.5L22 22M10 17a7 7 0 1 0 0-14a7 7 0 0 0 0 14z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"/></svg></button></div>
-    <form id="find" hidden><input type="text" id="q" placeholder="Find a plant" aria-label="Find a plant" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" id="done">Done</button></form>
-  </nav>
+  <div id="main">
+    <main id="v"></main>
+    <nav id="bar" aria-label="Menu">
+      <div id="tabs"><button data-view="page">Two weeks</button><button data-view="year">Whole year</button><button data-view="seeds">Seeds</button><button data-view="diary">Diary</button><button id="look" aria-label="Find a plant"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path d="M15.5 15.5L22 22M10 17a7 7 0 1 0 0-14a7 7 0 0 0 0 14z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"/></svg></button></div>
+      <div id="key" class="key" role="group" aria-label="Show just one kind"></div>
+      <div id="ruler" role="slider" tabindex="0" aria-label="Which two weeks"></div>
+      <div id="tip" hidden></div>
+    </nav>
+  </div>
+  <button id="home" hidden>Back to now</button>
+  <form id="find" hidden><input type="text" id="q" placeholder="Find a plant" aria-label="Find a plant" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" id="done">Done</button></form>
   <div id="hits" class="scroll" hidden></div>
   <div id="sheet" role="dialog" aria-modal="true"></div>
 </div>
