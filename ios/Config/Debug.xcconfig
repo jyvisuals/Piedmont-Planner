@@ -1,5 +1,4 @@
 #include "Shared.xcconfig"
-// The copy you run from Xcode has its own name. A free Apple account claims a name for good,
-// so this keeps the real one clear for TestFlight and the App Store.
+// The copy you run from Xcode has its own name and its own diary, so it can sit beside the TestFlight one.
 APP_ID = com.jyvisuals.piedmontplanner.dev
 APP_NAME = Planner Dev

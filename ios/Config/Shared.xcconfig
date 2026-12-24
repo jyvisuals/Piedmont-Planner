@@ -1,8 +1,9 @@
 // The one place to change names and versions.
 
-// Your team ID, if you want to set it for good. Or pick your team in Xcode under Signing & Capabilities.
-DEVELOPMENT_TEAM =
+// The JY Visuals developer team, the same one RepSet uses.
+DEVELOPMENT_TEAM = 4GP6GFRGCR
 
+// Xcode Cloud turns this into 1.0.<build number>. See ci_scripts/ci_post_clone.sh.
 MARKETING_VERSION = 1.0
 CURRENT_PROJECT_VERSION = 1
 

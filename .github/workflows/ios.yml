@@ -61,12 +61,18 @@ jobs:
           r, n, u = max(want, key=lambda x: [int(p) for p in x[0].split("iOS-")[1].split("-")])
           print("using", n, r, file=sys.stderr); print(u)' "${{ matrix.phone }}")
           echo "SIM=$id" >> "$GITHUB_ENV"
-      - name: Build for a real iPhone, unsigned
+      - name: Archive it the way Xcode Cloud will, unsigned
         run: |
           set -o pipefail
-          xcodebuild build -project ios/PiedmontPlanner.xcodeproj -scheme PiedmontPlanner -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/device CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tail -60
-          du -sh build/device/Build/Products/Release-iphoneos/PiedmontPlanner.app
-          find build/device/Build/Products/Release-iphoneos/PiedmontPlanner.app -maxdepth 3 | head -50
+          CI_PRIMARY_REPOSITORY_PATH="$PWD" CI_BUILD_NUMBER=7 ios/ci_scripts/ci_post_clone.sh | tail -4
+          cat ios/TestFlight/WhatToTest.en-US.txt
+          xcodebuild archive -project ios/PiedmontPlanner.xcodeproj -scheme PiedmontPlanner -destination 'generic/platform=iOS' -archivePath build/Planner.xcarchive -derivedDataPath build/device CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tail -60
+          A=build/Planner.xcarchive/Products/Applications/PiedmontPlanner.app
+          du -sh "$A"; ls "$A" "$A/phone" "$A/PlugIns"
+          for p in "$A/Info.plist" "$A/PlugIns/PlannerWidget.appex/Info.plist"; do for k in CFBundleIdentifier CFBundleShortVersionString CFBundleDisplayName PlannerGroup MinimumOSVersion; do echo "$k $(/usr/libexec/PlistBuddy -c "Print $k" "$p")"; done; done
+          [ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$A/Info.plist")" = 1.0.7 ]
+          [ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$A/PlugIns/PlannerWidget.appex/Info.plist")" = com.jyvisuals.piedmontplanner.widget ]
+          git checkout -q ios/Config/Shared.xcconfig
       - name: Test on ${{ matrix.phone }}
         run: |
           set -o pipefail
