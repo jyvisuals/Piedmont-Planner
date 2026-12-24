@@ -3,7 +3,7 @@ import JavaScriptCore
 
 /// What the widget shows. Worked out by engine.js, so the page, the widget and the alerts always agree.
 struct Facts: Codable, Equatable {
-    struct Job: Codable, Equatable, Hashable { var text: String; var last: Bool }
+    struct Job: Codable, Equatable, Hashable { var text: String; var note: String; var last: Bool }
     var label: String
     var days: String
     var tint: String
@@ -16,7 +16,7 @@ struct Facts: Codable, Equatable {
     var harvest: Int
 
     static let sample = Facts(label: "Late April", days: "16–30", tint: "#FF9FBA", frost: "No freeze through Thursday night.", more: "The lowest is 46°, Sunday night.", level: 0, soil: 62, soilFrom: "soil now",
-                              jobs: [Job(text: "Start basil indoors", last: true), Job(text: "Transplant tomatoes", last: false), Job(text: "Take the soil’s temperature", last: false)], harvest: 12)
+                              jobs: [Job(text: "Start basil", note: "Indoors, last chance", last: true), Job(text: "Transplant tomatoes", note: "", last: false), Job(text: "Take the soil’s temperature", note: "", last: false)], harvest: 12)
 }
 
 struct FrostAlert: Codable, Equatable { var id: String; var at: Double; var title: String; var body: String }

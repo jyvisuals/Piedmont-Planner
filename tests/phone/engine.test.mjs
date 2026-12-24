@@ -95,6 +95,6 @@ test('Open-Meteo’s answer turns into ours', () => {
   assert.match(Planner.weatherURL(), /^https:\/\/api\.open-meteo\.com\//);
 });
 test('the widget has something to say every day of the year', () => {
-  for (let n = 0; n < 366; n++) { const d = new Date(2028, 0, 1 + n, 9), w = mk(d).widget(); assert.ok(w.frost && w.more && w.jobs.length >= 3 && w.jobs.length <= 5 && Number.isInteger(w.soil), iso(d)); for (const j of w.jobs) assert.ok(j.text.length < 48, j.text); assert.doesNotMatch(JSON.stringify(w), /undefined|NaN|null/); }
+  for (let n = 0; n < 366; n++) { const d = new Date(2028, 0, 1 + n, 9), w = mk(d).widget(); assert.ok(w.frost && w.more && w.jobs.length >= 3 && w.jobs.length <= 5 && Number.isInteger(w.soil), iso(d)); for (const j of w.jobs) assert.ok(j.text.length < 48 && j.note.length < 26, j.text + ' ' + j.note); assert.doesNotMatch(JSON.stringify(w), /undefined|NaN|null/); }
 });
-test('ticking a job takes it off the widget', () => { const t = '2027-04-20T09:00', a = mk(t).widget().jobs[0].text, i = DATA.PL.findIndex(p => /basil/i.test(p.n)); assert.match(a, /basil/); const E = mk(t); assert.ok(!mk(t, { log: [{ k: 'si|' + i, t: '', s: E.NOW, at: 1 }] }).widget().jobs.some(j => /^Start basil/.test(j.text))); });
+test('ticking a job takes it off the widget', () => { const t = '2027-04-20T09:00', a = mk(t).widget().jobs[0].text, i = DATA.PL.findIndex(p => /basil/i.test(p.n)); assert.match(a, /basil/); const E = mk(t); assert.ok(!mk(t, { log: [{ k: 'si|' + i, t: '', s: E.NOW, at: 1 }] }).widget().jobs.some(j => j.text === 'Start basil')); });

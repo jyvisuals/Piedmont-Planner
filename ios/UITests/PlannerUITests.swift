@@ -28,10 +28,21 @@ final class PlannerUITests: XCTestCase {
     }
 
     private var web: XCUIElement { app.webViews.firstMatch }
-    private func button(_ starts: String) -> XCUIElement { web.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", starts)).firstMatch }
+    /// Any kind of control: iOS calls a plain button a button, but one that stays pressed is a switch.
+    private func buttons(_ starts: String) -> XCUIElementQuery {
+        let kinds = [XCUIElement.ElementType.button, .switch, .toggle, .toggleButton, .checkBox].map { NSNumber(value: $0.rawValue) }
+        return web.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ AND elementType IN %@", starts, kinds))
+    }
+    private func button(_ starts: String) -> XCUIElement { buttons(starts).firstMatch }
+    /// Presses the one you could actually touch, since the same plant can also be on the page underneath.
+    private func press(_ starts: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(button(starts).waitForExistence(timeout: 8), "\(starts) is there", file: file, line: line)
+        guard let one = buttons(starts).allElementsBoundByIndex.first(where: \.isHittable) else { return XCTFail("\(starts) can't be touched", file: file, line: line) }
+        one.tap()
+    }
     /// The menu hides above the page until you scroll up. Pull down gently from the middle, then press.
     private func menu(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
-        for _ in 0..<3 where !button(name).isHittable {
+        for _ in 0..<3 where !(button(name).waitForExistence(timeout: 5) && button(name).isHittable) {
             web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).press(forDuration: 0.05, thenDragTo: web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)))
             sleep(1)
         }
@@ -48,9 +59,7 @@ final class PlannerUITests: XCTestCase {
         shot("1-today")
 
         // Mark something done, then quit. It must still be done.
-        let onions = button("Done: Bulb onions")
-        XCTAssertTrue(onions.waitForExistence(timeout: 5))
-        onions.tap()
+        press("Done: Bulb onions")
         sleep(1)
         app.terminate()
         app.launchEnvironment["PLANNER_RESET"] = nil
@@ -65,11 +74,11 @@ final class PlannerUITests: XCTestCase {
         note.tap()
         note.typeText("Fixed the gate")
         shot("3-typing")
-        button("Add").tap()
+        press("Add")
         XCTAssertTrue(words("Fixed the gate").waitForExistence(timeout: 5))
 
         // The share sheet opens with a copy.
-        button("Save a copy").tap()
+        press("Save a copy")
         XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 10) || app.navigationBars["UIActivityContentView"].waitForExistence(timeout: 5), "share sheet")
         sleep(1)
         shot("4-share")
@@ -89,7 +98,7 @@ final class PlannerUITests: XCTestCase {
         web.swipeLeft()
         XCTAssertTrue(button("Back to now").waitForExistence(timeout: 5), "a swipe turns the page")
         shot("5-next-page")
-        button("Back to now").tap()
+        press("Back to now")
         menu("Whole year")
         sleep(1)
         shot("6-year")
@@ -97,17 +106,17 @@ final class PlannerUITests: XCTestCase {
         sleep(1)
         shot("7-seeds")
         menu("Two weeks")
-        button("Cover the beds tonight").tap()
+        press("Cover the beds tonight")
         XCTAssertTrue(words("The next").waitForExistence(timeout: 5))
         shot("8-frost")
-        button("Close").tap()
+        press("Close")
         menu("Find")
         let find = web.searchFields.firstMatch.exists ? web.searchFields.firstMatch : web.textFields.firstMatch
         XCTAssertTrue(find.waitForExistence(timeout: 5))
         find.typeText("kal")
         sleep(1)
         shot("9-find")
-        button("Kale").tap()
+        press("Kale")
         XCTAssertTrue(words("Harvest until").waitForExistence(timeout: 5))
         sleep(1)
         shot("10-kale")
@@ -115,11 +124,9 @@ final class PlannerUITests: XCTestCase {
 
     func testFrostAlerts() {
         app.launch()
-        XCTAssertTrue(button("Cover the beds tonight").waitForExistence(timeout: 20))
-        button("Cover the beds tonight").tap()
-        let ring = button("Turn on frost alerts")
-        XCTAssertTrue(ring.waitForExistence(timeout: 5))
-        ring.tap()
+        XCTAssertTrue(words("Late December").waitForExistence(timeout: 20))
+        press("Cover the beds tonight")
+        press("Turn on frost alerts")
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
         if allow.waitForExistence(timeout: 8) { shot("11-asking"); allow.tap() }
         XCTAssertTrue(button("Frost alerts are on").waitForExistence(timeout: 8))

@@ -39,7 +39,7 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(facts.frost, "Cover the tender plants tonight.")
         XCTAssertEqual(facts.soil, 58)
         let first = try XCTUnwrap(facts.jobs.first).text
-        XCTAssertEqual(first, "Start basil indoors")
+        XCTAssertEqual(first, "Start basil")
         let log = try XCTUnwrap(basilStarted(now))
         saved.values["pp-log"] = log
         facts = try XCTUnwrap(engine.facts(saved, now: now))

@@ -17,23 +17,28 @@ struct TodayView: View {
     var plain = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: -3) {
-                Text(facts.label).font(.system(size: 14, weight: .bold))
-                Text(facts.days).font(.system(size: 46, weight: .black)).fontWidth(.compressed)
+        GeometryReader { box in
+            // Small phones get a shorter date, so the frost line always has room.
+            let tight = box.size.height < 152
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: -3) {
+                    Text(facts.label).font(.system(size: tight ? 13 : 14, weight: .bold))
+                    Text(facts.days).font(.system(size: tight ? 34 : 40, weight: .black)).fontWidth(.compressed)
+                }
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 14).padding(.top, tight ? 9 : 11)
+                .background(plain ? Color.clear : Color(hex: facts.tint))
+                if !plain { Color.ink.frame(height: 2.5) }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(facts.frost).font(.system(size: 14, weight: .bold)).lineLimit(3).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true).layoutPriority(1)
+                    Text(facts.more).font(.system(size: 12, weight: .medium)).lineLimit(2).minimumScaleFactor(0.9)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .padding(.leading, 14).padding(.trailing, 8).padding(.top, 7).padding(.bottom, 6)
+                .foregroundStyle(plain ? Color.primary : facts.level == 3 ? .white : .ink)
+                .background(plain ? Color.clear : Color.frost(facts.level))
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 2)
-            .background(plain ? Color.clear : Color(hex: facts.tint))
-            if !plain { Color.ink.frame(height: 2.5) }
-            VStack(alignment: .leading, spacing: 1) {
-                Text(facts.frost).font(.system(size: 14, weight: .bold)).lineLimit(3).minimumScaleFactor(0.8)
-                Text(facts.more).font(.system(size: 12, weight: .medium)).lineLimit(2).minimumScaleFactor(0.85)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .padding(.horizontal, 14).padding(.top, 8).padding(.bottom, 8)
-            .foregroundStyle(plain ? Color.primary : facts.level == 3 ? .white : .ink)
-            .background(plain ? Color.clear : Color.frost(facts.level))
         }
         .foregroundStyle(plain ? Color.primary : .ink)
         .accessibilityElement(children: .combine)
@@ -51,8 +56,8 @@ struct JobsView: View {
                 HStack(alignment: .center, spacing: 9) {
                     Rectangle().strokeBorder(plain ? Color.primary : .ink, lineWidth: 2).frame(width: 15, height: 15)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(job.text).font(.system(size: 14, weight: .bold)).lineLimit(2).minimumScaleFactor(0.85)
-                        if job.last { Text("Last chance").font(.system(size: 12, weight: .bold)).foregroundStyle(plain ? Color.primary : Color(hex: "#C01408")) }
+                        Text(job.text).font(.system(size: 14, weight: .bold)).lineLimit(job.note.isEmpty ? 2 : 1).minimumScaleFactor(0.75)
+                        if !job.note.isEmpty { Text(job.note).font(.system(size: 12, weight: job.last ? .bold : .medium)).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(plain ? Color.primary : !job.last ? Color.ink : Color(hex: "#C01408")) }
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
