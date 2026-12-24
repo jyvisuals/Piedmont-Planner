@@ -1,37 +1,7 @@
-// The phone app's screens, driven by real touches in a phone-sized browser. No test framework.
-//   node tests/phone/ui.mjs [folder for screenshots]        PW_EXECUTABLE_PATH picks the browser
-import http from 'node:http';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+// The two-week pages, the year, plant pages, frost, the diary and backups, by touch.
+//   node tests/phone/ui.mjs [folder for screenshots]
 import { createRequire } from 'node:module';
-let chromium; try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = await import('playwright-core')); }
-const root = path.resolve(fileURLToPath(new URL('../..', import.meta.url))), out = process.argv[2], MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
-const Planner = createRequire(import.meta.url)('../../phone/engine.js');
-if (out) { fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true }); }
-const server = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
-await new Promise(r => server.listen(0, r)); const URL0 = `http://localhost:${server.address().port}/phone/`;
-const browser = await chromium.launch(process.env.PW_EXECUTABLE_PATH ? { executablePath: process.env.PW_EXECUTABLE_PATH } : {});
-let shots = 0, checks = 0; const fails = [], errs = [];
-const ok = (c, m, got) => { checks++; if (!c) { fails.push(m); console.log('FAIL', m, got === undefined ? '' : JSON.stringify(got)); } };
-const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const forecast = (when, lows, more = {}) => { const o = new Date(when); return { at: +o, from: 'test', past: [], soil: null, days: lows.map((lo, i) => { const d = new Date(o); d.setHours(12); d.setDate(d.getDate() + i); return { d: iso(d), lo, hi: lo + 20, rain: 0 }; }), ...more }; };
-
-async function open({ when = '2026-12-24T09:00:00', w = 390, h = 740, weather = null, saved, meteo, inPhone, first } = {}) {
-  const cx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, timezoneId: 'America/New_York', permissions: ['clipboard-read', 'clipboard-write'] }), pg = await cx.newPage(); pg.setDefaultTimeout(5000);
-  pg.on('pageerror', e => errs.push(String(e))); pg.on('console', m => m.type() === 'error' && !/open-meteo|ERR_FAILED/.test(m.text() + m.location().url) && errs.push(m.text()));
-  await cx.route('https://api.open-meteo.com/**', r => meteo ? r.fulfill({ status: meteo.status || 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(meteo.body) }) : r.abort());
-  await pg.addInitScript(({ when, weather, saved, inPhone, first }) => { if (!first) { if (inPhone) saved = { 'pp-peek': 1, ...saved }; else localStorage.setItem('pp-peek', '1'); } window.__plannerNow = +new Date(when); if (weather) window.__plannerWeather = weather; if (inPhone) { window.__sent = []; window.webkit = { messageHandlers: { planner: { postMessage: m => window.__sent.push(m) } } }; window.__plannerSaved = saved || {}; } else if (saved && !localStorage.getItem('pp-log')) for (const k in saved) localStorage.setItem(k, JSON.stringify(saved[k])); }, { when, weather, saved, inPhone, first });
-  await pg.goto(URL0); await pg.waitForTimeout(350);
-  const c = await cx.newCDPSession(pg), at = () => pg.getAttribute('#ruler', 'aria-valuetext');
-  const T = { pg, cx, at, tap: s => pg.tap(s), wait: n => pg.waitForTimeout(n), ev: (f, a) => pg.evaluate(f, a), page: async s => `.pg[aria-label^="${await at()}"]:not(:empty) ${s}`,
-    shot: async n => { await pg.waitForTimeout(350); if (out) await pg.screenshot({ path: path.join(out, `${String(shots++).padStart(2, '0')}-${n}.png`) }); },
-    touch: async (pts, hold) => { const P = p => [{ x: p[0], y: p[1] }]; await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: P(pts[0]) }); for (let i = 1; i < pts.length; i++) for (let j = 1; j <= 8; j++) { await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: P([0, 1].map(k => pts[i - 1][k] + (pts[i][k] - pts[i - 1][k]) * j / 8)) }); await pg.waitForTimeout(16); } if (hold) await hold(); await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await pg.waitForTimeout(900); },
-    menu: async () => { if (!(await T.out())) await T.touch([[190, 420], [190, 640]]); }, out: () => pg.evaluate(() => document.querySelector('#bar').getBoundingClientRect().top > -3),
-    pull: async (from, to) => T.touch([[190, from], [190, to]]), close: async () => { await pg.tap('#sheet .cl'); await pg.waitForTimeout(350); }, plant: n => pg.evaluate(n => { const i = DATA.PL.findIndex(p => p.n === n); document.querySelector(`.rw[data-p="${i}"]`).click(); }, n), done: () => cx.close() };
-  return T;
-}
-const text = (T, s) => T.pg.textContent(s);
+import { open, ok, text, forecast, iso, Planner, finish } from './harness.mjs';
 
 { // today, frost and soil, marking things done
   const T = await open(); ok(await T.at() === 'Late December', 'opens on today', await T.at()); await T.shot('today');
@@ -39,7 +9,7 @@ const text = (T, s) => T.pg.textContent(s);
   await T.tap(await T.page('[data-tk^="h|"]')); ok(await T.pg.getAttribute(await T.page('[data-tk^="h|"]'), 'aria-pressed') === 'true', 'a job can be marked done');
   await T.tap(await T.page('[data-wx]')); await T.shot('frost'); ok((await text(T, '#sheet')).includes('No fresh forecast right now'), 'says so when there is no forecast');
   for (let i = 0; i < 3; i++) await T.tap('#up'); await T.tap('#keep'); ok(/You measured 45°/.test(await text(T, '#sheet')), 'soil reading sticks'); await T.close(); ok((await text(T, await T.page('.wx'))).includes('45°'), 'soil reading shows on the page');
-  await T.pg.reload(); await T.wait(300); ok((await text(T, await T.page('.wx'))).includes('45°') && await T.pg.getAttribute(await T.page('[data-tk^="h|"]'), 'aria-pressed') === 'true', 'everything survives a reload');
+  await T.reload(); await T.wait(300); ok((await text(T, await T.page('.wx'))).includes('45°') && await T.pg.getAttribute(await T.page('[data-tk^="h|"]'), 'aria-pressed') === 'true', 'everything survives a reload');
   // the menu: tucked away, down when you scroll up, gone when you scroll down
   ok(!(await T.out()), 'the menu starts out of the way'); ok(await T.ev(() => Math.abs(document.querySelector('.pg:not(:empty) .top').getBoundingClientRect().top - document.querySelector('#main').getBoundingClientRect().top) < 2 || [...document.querySelectorAll('.pg .top')].some(e => { const b = e.getBoundingClientRect(); return b.left === 0 && Math.abs(b.top) < 2; })), 'the page starts at its very top');
   await T.menu(); ok(await T.out(), 'pulling down brings the menu'); await T.shot('menu-top'); await T.pull(560, 330); ok(!(await T.out()), 'scrolling down puts it away');
@@ -53,11 +23,12 @@ const text = (T, s) => T.pg.textContent(s);
   // finding
   await T.menu(); await T.tap('#look'); await T.pg.keyboard.type('lacin'); await T.shot('find'); ok(/Kale/.test(await text(T, '#hits')), 'finds a plant by variety'); await T.pg.fill('#q', 'xyz'); await T.shot('find-nothing'); await T.pg.fill('#q', 'leek'); await T.pg.locator('#hits .rw').last().tap(); await T.shot('leeks'); await T.close();
   for (const n of ['Kale', 'Tomatoes', 'Peaches', 'Willow', 'Rosemary', 'Zinnias']) { await T.plant(n); await T.shot(n); if (n === 'Kale') { t = await text(T, '#sheet'); ok(/Harvest until May 31\. Keep it covered through February 15\./.test(t) && /Under cover/.test(t) && /★/.test(t) && /Checked in December 2026/.test(t), 'plant page shows cover, state picks and the audit'); await T.ev(() => { document.querySelectorAll('#sheet details').forEach(d => { d.open = true; }); document.querySelector('#sheet .scroll').scrollTop = 1e5; }); await T.shot('Kale-end'); } await T.close(); }
-  await T.menu(); await T.tap('[data-view=seeds]'); await T.shot('seeds'); await T.pg.locator('#v [data-seed$=":buy"]').first().tap();
+  await T.menu(); await T.tap('[data-view=seeds]'); await T.shot('seeds'); const want = T.pg.locator('.or [data-a=want]').first(), wn = (await want.textContent()).trim(); await want.tap(); ok(await want.getAttribute('aria-pressed') === 'true' && (await text(T, '.bar')).includes('1 on your list'), 'a tap puts it on the order list'); await T.shot('seeds-one');
+  await T.tap('.bar button'); ok((await text(T, '.ps')).includes(wn.split(',')[0]), 'the order list has it'); await T.shot('order-list'); await T.tap('.go1'); ok((await T.ev(() => navigator.clipboard.readText())).startsWith(wn.split(',')[0]), 'and it can be copied'); await T.tap('[data-a=have]'); ok((await text(T, '.ps')).includes('Nothing to order.'), 'got it takes it off'); await T.tap('.bk9'); await T.pg.locator('.or [data-a=want]').nth(1).tap();
   // backup and restore
   await T.menu(); await T.tap('[data-view=diary]'); await T.shot('diary'); await T.pg.fill('#own', 'Planted <b>garlic</b>'); await T.pg.locator('.add').evaluate(f => f.requestSubmit()); ok((await text(T, '#v')).includes('Planted <b>garlic</b>'), 'a note is kept as plain text');
   await T.tap('#out'); await T.wait(200); const copy = await T.ev(() => navigator.clipboard.readText()); ok(JSON.parse(copy).data['pp-log'].length === 2, 'the copy holds the diary', copy.slice(0, 200)); await T.shot('backup');
-  await T.ev(() => localStorage.clear()); await T.pg.reload(); await T.wait(300); await T.menu(); await T.tap('[data-view=diary]'); await T.tap('#in'); await T.pg.fill('#paste', 'nonsense'); await T.tap('#use'); ok((await text(T, '#bk')).includes('Nothing changed'), 'a bad copy changes nothing'); await T.shot('restore-bad');
+  await T.ev(() => localStorage.clear()); await T.reload(); await T.wait(300); await T.menu(); await T.tap('[data-view=diary]'); await T.tap('#in'); await T.pg.fill('#paste', 'nonsense'); await T.tap('#use'); ok((await text(T, '#bk')).includes('Nothing changed'), 'a bad copy changes nothing'); await T.shot('restore-bad');
   await T.pg.fill('#paste', copy); await T.tap('#use'); await T.wait(200); ok((await text(T, '#v')).includes('Planted <b>garlic</b>') && (await text(T, '#bk')).includes('2 things'), 'a good copy comes back'); await T.shot('restore');
   // every page, every plant
   await T.menu(); await T.tap('[data-view=page]'); await T.wait(200);
@@ -87,6 +58,5 @@ const text = (T, s) => T.pg.textContent(s);
   await T.ev(t => window.plannerApp.restore(t), JSON.stringify({ app: 'Piedmont Planner', data: { 'pp-log': [{ k: 'own2', t: 'Restored', s: 2026 * 24 + 23, at: 2 }, { k: 'h|999', t: 'bad', s: 1, at: 1 }, null, 5], 'pp-seed': { 0: 'buy', 900: 'buy', 1: 'lies' }, 'pp-grown': [], 'pp-soil': 'no' } })); ok((await text(T, '#v')).includes('Restored') && (await text(T, '#bk')).includes('1 thing '), 'a messy copy keeps only what makes sense', await text(T, '#bk')); await T.done();
 }
 for (const [w, h] of [[360, 600], [430, 860]]) { const T = await open({ w, h }); await T.shot(w + '-page'); await T.touch([[150, 300], [150, 520]]); await T.shot(w + '-menu'); await T.tap('[data-view=year]'); await T.shot(w + '-year'); await T.touch([[150, 300], [150, 520]]); await T.tap('#look'); await T.pg.keyboard.type('pe'); await T.shot(w + '-find'); await T.pg.setViewportSize({ width: w, height: 360 }); await T.shot(w + '-keyboard'); const b = await T.pg.locator('#q').boundingBox(); ok(b && b.y + b.height <= 361, 'the search box stays above the keyboard', b); await T.done(); }
-{ const T = await open({ first: true }); ok(await T.out(), 'the first time, the menu shows itself'); await T.shot('first-time'); await T.wait(2300); ok(!(await T.out()), 'and then tucks away'); await T.pg.reload(); await T.wait(300); ok(!(await T.out()), 'only once'); await T.done(); }
-ok(!errs.length, 'no errors in the console', errs); await browser.close(); server.close();
-console.log(`${checks - fails.length} of ${checks} checks passed`); process.exit(fails.length ? 1 : 0);
+{ const T = await open({ first: true, start: 'today' }); ok(await T.out(), 'the first time, the menu shows itself'); await T.shot('first-time'); await T.wait(2300); ok(!(await T.out()), 'and then tucks away'); await T.reload(); await T.wait(300); ok(!(await T.out()), 'only once'); await T.done(); }
+await finish();

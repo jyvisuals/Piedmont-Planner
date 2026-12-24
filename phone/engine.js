@@ -55,6 +55,8 @@
     const jobs = (k, a) => PL.filter(p => show(p) && p.on[k][mod(a)] && !(k === 'h' && p.any))
       .map(p => ({ p, last: !p.on[k][mod(a + 1)], fresh: !p.on[k][mod(a - 1)] }))
       .sort((x, y) => (x.last ? 0 : x.fresh ? 1 : 2) - (y.last ? 0 : y.fresh ? 1 : 2) || byName(x.p, y.p));
+    /* it's only a last chance if nothing else would work in the next three months */
+    const final = (p, k, a) => { for (let j = 1; j < 7; j++) if ((k === 'h' ? ['h'] : ['si', 's', 'g', 't']).some(q => p.on[q][mod(a + j)])) return false; return true; };
     const anytime = () => PL.filter(p => p.any && show(p)).sort(byName);
     const hits = (l, key, a) => l.k === key && (l.f ?? l.s) === a, did = (key, a) => get().log.some(l => hits(l, key, a));
 
@@ -127,13 +129,13 @@
     const widget = () => {
       const f = frostSay() || normalFrost(mod(NOW)), pick = [];
       const cap = t => t[0].toUpperCase() + t.slice(1), does = { si: p => ['Start ' + say(p), 'Indoors'], s: p => ['Sow ' + say(p), ''], g: p => [cap(say(p)), 'Greenhouse'], t: p => ['Transplant ' + say(p), ''] };
-      for (const g of G) if (g.k !== 'h') for (const j of jobs(g.k, NOW)) if (!did(g.k + '|' + j.p.i, NOW) && !wait(j.p, g.k, NOW)) { const [text, where] = does[g.k](j.p); pick.push({ rank: j.last ? 0 : j.fresh ? 1 : 3, text, note: j.last ? where ? where + ', last chance' : 'Last chance' : where, last: j.last }); }
+      for (const g of G) if (g.k !== 'h') for (const j of jobs(g.k, NOW)) if (!did(g.k + '|' + j.p.i, NOW) && !wait(j.p, g.k, NOW)) { const [text, where] = does[g.k](j.p); pick.push({ rank: j.last ? 0 : j.fresh ? 1 : 3, text, note: j.last && final(j.p, g.k, NOW) ? where ? where + ', last chance' : 'Last chance' : where, last: j.last && final(j.p, g.k, NOW) }); }
       CHORE[mod(NOW)].forEach((c, n) => { if (!did('c' + n, NOW)) pick.push({ rank: 2, text: c[0], note: '', last: false }); });
       pick.sort((a, b) => a.rank - b.rank);
       return { label: label(NOW, 0), days: days(NOW), tint: Planner.TINT[mo(NOW)], frost: f[0], more: f[1], level: f[2], soil: soilAt(NOW), soilFrom: soilFrom(NOW), jobs: pick.slice(0, 5).map(({ text, note, last }) => ({ text, note, last })), harvest: jobs('h', NOW).length };
     };
 
-    return { NOW, G, GK, MON, DAY, mod, mo, yr, label, low, from, to, days, cut, doy, iso, plus, planted, setOn, covered, show, byName, say, endOf, nextOf, runs, fromSeed, jobs, anytime, hits, did, fresh, nights, shade, normalFrost, frostSay, alerts, reading, modelled, soilAt, soilFrom, normalMean, season, rain, wait, widget, COVER, NIP };
+    return { NOW, G, GK, MON, DAY, mod, mo, yr, label, low, from, to, days, cut, doy, iso, plus, planted, setOn, covered, show, byName, say, endOf, nextOf, runs, fromSeed, jobs, anytime, final, hits, did, fresh, nights, shade, normalFrost, frostSay, alerts, reading, modelled, soilAt, soilFrom, normalMean, season, rain, wait, widget, COVER, NIP };
   }
 
   /* a color for each month, January first */

@@ -15,13 +15,13 @@ const box = {
 /* tests can set the clock with window.__plannerNow */
 const clock = () => new Date(window.__plannerNow ?? Date.now());
 
-let flowers = box.get('pp-flowers', true), log = box.get('pp-log', []), seed = box.get('pp-seed', {}), grown = box.get('pp-grown', {}), dirt = box.get('pp-soil', null), wx = window.__plannerWeather || DATA.WX0 || box.get('pp-wx', null);
+let flowers = box.get('pp-flowers', true), log = box.get('pp-log', []), seed = box.get('pp-seed', {}), grown = box.get('pp-grown', {}), dirt = box.get('pp-soil', null), wx = window.__plannerWeather || DATA.WX0 || box.get('pp-wx', null), picks = box.get('pp-picks', {});
 const { PL, EV, CHORE, CLI, SOIL, TEN, ART, ARTOF } = DATA;
 const E = Planner(DATA, { now: clock, get: () => ({ wx, dirt, grown, flowers, log, seed }) });
 const { NOW, G, GK, MON, DAY, mod, mo, yr, label, low, from, to, days, cut, doy, iso, planted, setOn, covered, show, byName, say, endOf, nextOf, runs, fromSeed, jobs, anytime, hits, did, nights, shade, normalFrost, frostSay, soilAt, soilFrom, reading } = E;
 /* pages run from a year ago to a bit past next year, and stretch back to the oldest thing in the diary */
 const FIRST = Math.max(NOW - 24 * 6, Math.min(NOW - 24, ...log.map(l => l.s))), COUNT = NOW - FIRST + 30;
-let cur = NOW, W = NOW - NOW % 2 - 2, view = 'page', only = null, q = '', wideOpen = {};
+let cur = NOW, W = NOW - NOW % 2 - 2, view = 'today', only = null, q = '', wideOpen = {};
 const save = () => { box.set('pp-log', log); box.set('pp-seed', seed); box.set('pp-flowers', flowers); box.set('pp-grown', grown); box.set('pp-soil', dirt); };
 const tick = (key, text, a) => { if (did(key, a)) log = log.filter(l => !hits(l, key, a)); else log.push(a > NOW ? { k: key, t: text, s: NOW, f: a, at: +clock() } : { k: key, t: text, s: a, at: +clock() }); tell({ do: 'tap' }); save(); };
 const what = l => { const [k, i] = l.k.split('|'); if (!GK[k]) return l.t; const n = say(PL[i]); return { si: `Started ${n} indoors`, s: `Sowed ${n}`, g: `Put ${n} in the greenhouse`, t: `Transplanted ${n}`, h: `Harvested ${n}` }[k]; };
@@ -29,10 +29,23 @@ const what = l => { const [k, i] = l.k.split('|'); if (!GK[k]) return l.t; const
 const strip = (p, h, one) => { const at = i => G.filter(g => p.on[g.k][mod(i)] && (!one || one === g.k)), key = i => at(i).map(g => g.k).join() + covered(p, i); let s = '';
   for (let i = 0; i < 48;) { let n = 1; while (i + n < 48 && key(i + n) === key(i)) n++; const c = at(i); const hc = c.some(g => g.k === 'h') && covered(p, i); c.forEach((g, z) => { s += `<rect x="${i * 10}" y="${(z * h / c.length).toFixed(1)}" width="${n * 10 + .3}" height="${(h / c.length + .2).toFixed(1)}" fill="${g.k === 'h' && hc ? '#FFE08F' : g.hex}"/>`; }); i += n; }
   const dots = log.filter(l => l.k.endsWith('|' + p.i)).map(l => `<i style="--s:${l.s - NOW}"></i>`).join('');
-  return `<span class="sp"><span class="cl2"><svg class="tr" viewBox="0 0 480 ${h}" height="${h}" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true"><rect width="480" height="${h}" fill="#ECE9F1"/>${s}</svg>${dots ? `<span class="fx2">${dots}</span>` : ''}</span></span>`; };
+  return `<span class="sp"><span class="cl2"><svg class="tr" viewBox="0 0 480 ${h}" height="${h}" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true"><rect width="480" height="${h}" fill="#14121A" fill-opacity=".16"/>${s}</svg>${dots ? `<span class="fx2">${dots}</span>` : ''}</span></span>`; };
+
+/* what you could do today, and the screens for it */
+const T = Today(DATA, E, { now: clock, get: () => ({ wx, log, seed, grown, flowers, picks }) }); picks = Object.fromEntries(Object.entries(T.livePicks()).filter(([id, w]) => !(w.did && +clock() - w.did > 12 * 36e5)));
+const posters = Posters(v, T, {
+  now: () => +clock(), from, buzz: () => tell({ do: 'tap' }), picks: () => picks, setPicks: x => { picks = x; box.set('pp-picks', picks); },
+  seed: i => seed[i], setSeed: (i, x) => { if (x) seed[i] = x; else delete seed[i]; save(); }, write: e => { log.push(e); save(); }, erase: e => { log = log.filter(l => l !== e); save(); },
+  anytime: () => anytime().filter(planted).map(say).join(', ').replace(/, ([^,]*)$/, ' and $1'), plant: i => plant(i), frost: () => wxSheet(NOW), view: n => { view = n; draw(); }, top: () => hideMenu(),
+  copied: async t => { try { await navigator.clipboard.writeText(t); return true; } catch { return false; } }, buyName: p => buyName(p),
+  step: s => { barBox.hidden = s !== 'home' && s !== 'order'; topColor(s !== 'home' ? s === 'ahead' ? '#D9D5E3' : '#FFD84D' : ['#FFD84D', '#FFD84D', '#9CC4FF', '#1B3FA8'][T.weather().level]); sizeUp(); slide(tuck); }
+});
+/* the row of pictures in the menu jumps to a kind of job */
+const jump = $('#jump');
+function drawJump() { jump.innerHTML = [...posters.kinds(), 'o', 'a'].map(k => `<button data-j="${k}" style="--k:${T.COLOR[k]}" aria-label="${{ ...T.NAME, o: 'Order seeds', a: 'Coming up' }[k]}">${posters.art(DO[{ o: 'order', a: 'ahead' }[k] || k])}</button>`).join(''); $$('button', jump).forEach(b => b.onclick = () => { hideMenu(1); posters.hop(b.dataset.j); }); }
 
 /* seeds: what opens in the month after a page */
-const KIND = { Garlic: 'cloves', Potatoes: 'seed potatoes', 'Sweet potatoes': 'slips', Ginger: 'roots', Asparagus: 'crowns', Strawberries: 'bare roots', Peaches: 'trees', Figs: 'trees', Persimmons: 'trees', Raspberries: 'canes', Honeyberries: 'plants', Willow: 'cuttings' };
+const { KIND } = T;
 const buyName = p => p.n === 'Potatoes' ? 'Seed potatoes' : KIND[p.n] ? `${p.n}, ${KIND[p.n]}` : fromSeed(p) ? p.n : `${p.n}, plants`;
 const startsAt = (p, i) => (fromSeed(p) ? ['si', 's', 'g'] : ['t']).some(k => p.on[k][mod(i)] && !p.on[k][mod(i - 1)]);
 const upcoming = a => { const o = []; for (const j of [1, 2]) PL.filter(p => show(p) && startsAt(p, a + j) && !o.some(x => x.p === p)).sort(byName).forEach(p => o.push({ p, a: a + j })); return o; };
@@ -61,7 +74,7 @@ function pageHTML(a) {
     const all = jobs(g.k, a);
     if (!all.length) { if (!only) return ''; const nx = Math.min(...PL.filter(show).map(p => nextOf(p, g.k, a))); return `<section><h2 class="g-${g.k}"><span>${g.verb}</span><span>0</span></h2><p class="say">Nothing in ${low(a, 0)}.${nx < 99 ? ` It starts again ${from(a + nx)}.` : ''}</p></section>`; }
     const open = only || wideOpen[a + g.k] || all.length < 9, some = open ? all : all.slice(0, 6);
-    return `<section><h2 class="g-${g.k}"><span>${g.verb}</span><span>${all.length}</span></h2>${some.map(x => { const was = log.filter(l => l.k === g.k + '|' + x.p.i && l.s < a && l.s > a - 12).sort((m, n) => n.s - m.s)[0]; const early = log.find(l => l.f === a && l.k === g.k + '|' + x.p.i); const stop = E.wait(x.p, g.k, a), cover = g.k === 'h' && covered(x.p, a); return row(g.k + '|' + x.p.i, x.p.n, stop || (early ? `Done early, ${low(early.s)}` : was ? `${g.k === 'g' ? 'Did this' : g.past} ${low(was.s)}` : cover ? 'Under cover' : g.k === 'h' && x.p.hn ? x.p.hn : ''), did(g.k + '|' + x.p.i, a) ? '' : x.last ? '<span class="flag l">Last chance</span>' : x.fresh ? '<span class="flag n">New</span>' : '', x.p.i); }).join('')}${open ? '' : `<button class="more" data-open="${g.k}">Show ${all.length - 6} more to ${g.k === 'g' ? 'put in' : g.at}</button>`}${g.k === 'h' && anytime().length ? `<p class="say" style="font-size:17px">Pick any time: ${esc(anytime().map(say).join(', ').replace(/, ([^,]*)$/, ' and $1'))}.</p>` : ''}</section>`; }).join('');
+    return `<section><h2 class="g-${g.k}"><span>${g.verb}</span><span>${all.length}</span></h2>${some.map(x => { const was = log.filter(l => l.k === g.k + '|' + x.p.i && l.s < a && l.s > a - 12).sort((m, n) => n.s - m.s)[0]; const early = log.find(l => l.f === a && l.k === g.k + '|' + x.p.i); const stop = E.wait(x.p, g.k, a), cover = g.k === 'h' && covered(x.p, a); return row(g.k + '|' + x.p.i, x.p.n, stop || (early ? `Done early, ${low(early.s)}` : was ? `${g.k === 'g' ? 'Did this' : g.past} ${low(was.s)}` : cover ? 'Under cover' : g.k === 'h' && x.p.hn ? x.p.hn : ''), did(g.k + '|' + x.p.i, a) ? '' : x.last ? E.final(x.p, g.k, a) ? '<span class="flag l">Last chance</span>' : `<span class="flag n">Until ${cut(to(a))}</span>` : x.fresh ? '<span class="flag n">New</span>' : '', x.p.i); }).join('')}${open ? '' : `<button class="more" data-open="${g.k}">Show ${all.length - 6} more to ${g.k === 'g' ? 'put in' : g.at}</button>`}${g.k === 'h' && anytime().length ? `<p class="say" style="font-size:17px">Pick any time: ${esc(anytime().map(say).join(', ').replace(/, ([^,]*)$/, ' and $1'))}.</p>` : ''}</section>`; }).join('');
   const chores = !only || only === 'c' ? `<section><h2 class="bk"><span>Garden chores</span><span>${CHORE[i].length}</span></h2>${CHORE[i].map((c, n) => { const of = PL.find(p => p.n === c[3]); return row('c' + n, c[0], c[1], '', of ? of.i : undefined); }).join('')}</section>` : '';
   const up = past || only ? [] : upcoming(a), more = wideOpen[a + 'up'] || up.length < 9, n = buying().length;
   const seeds = up.length || (!only && !past && n) ? `<section><h2 class="g-c"><span>Got seed for what’s next?</span></h2>${(more ? up : up.slice(0, 6)).map(u => `<div class="it" style="grid-template-columns:1fr auto"><button class="nm" data-p="${u.p.i}"><span>${esc(buyName(u.p))}</span><small>For ${from(u.a)}</small></button>${haveBuy(u.p)}</div>`).join('')}${more ? '' : `<button class="more" data-open="up">Show ${up.length - 6} more</button>`}${n ? `<button class="wide" data-shop>${n} to buy</button>` : ''}</section>` : '';
@@ -95,7 +108,7 @@ const fits = (p, t) => { const w = s => s.toLowerCase().split(/[^a-z0-9’'-]+/)
 const doing = p => G.filter(g => (!only || only === g.k) && p.on[g.k][mod(cur)]);
 /* keep it covered: the whole time, or only until spring */
 const coverTo = p => { let e = NOW; while (covered(p, e + 1) && e < NOW + 23) e++; return e === endOf(p, 'h', NOW) ? ', under cover' : `. Keep it covered through ${to(e)}`; };
-const status = p => { const d = doing(p), end = d.filter(g => !p.on[g.k][mod(cur + 1)]); if (!d.length) return ''; const s = p.any && d.every(g => g.k === 'h') ? 'pick any time' : end.length ? 'last chance to ' + end.map(g => g.k === 'g' ? 'use the greenhouse' : g.at).join(', ') : d.map(g => g.at).join(', '); return s[0].toUpperCase() + s.slice(1); };
+const status = p => { const d = doing(p), end = d.filter(g => !p.on[g.k][mod(cur + 1)] && E.final(p, g.k, cur)); if (!d.length) return ''; const s = p.any && d.every(g => g.k === 'h') ? 'pick any time' : end.length ? 'last chance to ' + end.map(g => g.k === 'g' ? 'use the greenhouse' : g.at).join(', ') : d.map(g => g.at).join(', '); return s[0].toUpperCase() + s.slice(1); };
 function yearView() {
   if (only === 'c') only = null;
   v.innerHTML = '<div class="view yr"><div class="rows scroll"></div></div>'; drawKey(); yearList(); swipeYear($('.yr'));
@@ -146,7 +159,7 @@ const place = (w, x) => { const c = $('#app').style; c.setProperty('--w', mod(w)
 function bar(still) {
   if (cur < W) W = cur - cur % 2; if (cur >= W + 24) W = cur - cur % 2 - 22;
   if (!ruler.firstChild) ruler.innerHTML = `<div class="cl2"><div class="tr">${[...Array(24)].map((_, j) => `<span style="background:${TINT[j % 12]}"><b>${MON[j % 12][0]}</b></span>`).join('')}</div><div class="fx2"><u></u></div></div><i></i>`;
-  if (!still) place(W, cur - W); $$('#ruler span').forEach((e, j) => e.classList.toggle('on', j % 12 === mo(cur))); ruler.hidden = keyBox.hidden = view === 'seeds' || view === 'diary'; home.hidden = ruler.hidden || cur === NOW; if (!ruler.hidden) drawKey(); else topColor(view === 'seeds' ? '#FFD84D' : '#FF9FBA'); barBox.dataset.v = view; ruler.setAttribute('aria-valuemin', 0); ruler.setAttribute('aria-valuemax', COUNT - 1); ruler.setAttribute('aria-valuenow', cur - FIRST); ruler.setAttribute('aria-valuetext', label(cur));
+  if (!still) place(W, cur - W); $$('#ruler span').forEach((e, j) => e.classList.toggle('on', j % 12 === mo(cur))); ruler.hidden = keyBox.hidden = view !== 'page' && view !== 'year'; jump.hidden = view !== 'today'; if (view === 'today') drawJump(); else barBox.hidden = false; home.hidden = ruler.hidden || cur === NOW; if (!ruler.hidden) drawKey(); else if (view !== 'today') topColor(view === 'seeds' ? '#FFD84D' : '#FF9FBA'); barBox.dataset.v = view; ruler.setAttribute('aria-valuemin', 0); ruler.setAttribute('aria-valuemax', COUNT - 1); ruler.setAttribute('aria-valuenow', cur - FIRST); ruler.setAttribute('aria-valuetext', label(cur));
   $$('#tabs [data-view]').forEach(b => b.dataset.view === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
 }
 /* ---- the menu: views, filters and months. It lives above the top of whatever you're reading.
@@ -154,7 +167,7 @@ function bar(still) {
 const barBox = $('#bar');
 let off = 0, tuck = 0, touching = 0, still = 0; /* off: how far it's slid away. tuck: all the way */
 const lastY = new WeakMap(), setY = (e, y) => { e.scrollTop = y; lastY.set(e, e.scrollTop); };
-const pane = () => view === 'page' ? $('#pages')?.children[cur - FIRST] : $(view === 'year' ? '.rows' : '#book');
+const pane = () => view === 'today' || view === 'seeds' ? $('#t1') : view === 'page' ? $('#pages')?.children[cur - FIRST] : $(view === 'year' ? '.rows' : '#book');
 const slide = (n, ease) => { off = n; barBox.classList.toggle('ease', !!ease); barBox.style.transform = `translateY(${-n}px)`; };
 const sizeUp = () => { const h = barBox.offsetHeight, pin = view === 'year' ? ruler.offsetHeight + 3 : 0, c = $('#main').style; tuck = h - pin; c.setProperty('--bar', h + 'px'); c.setProperty('--tuck', tuck + 'px'); c.setProperty('--pin', pin + 'px'); };
 const toTop = () => { const e = pane(); if (e) setY(e, off); };
@@ -187,11 +200,11 @@ ruler.onpointerdown = e => { drag = 1; ruler.setPointerCapture(e.pointerId); if 
 ruler.onpointermove = e => drag && hit(e);
 ruler.onpointerup = ruler.onpointercancel = () => { if (!drag) return; drag = 0; tip.hidden = true; home.style.visibility = ''; if (view === 'page') { const P = $('#pages'); P.style.scrollSnapType = ''; P.scrollLeft = (cur - FIRST) * P.clientWidth; } else { yearList(); toTop(); } };
 ruler.onkeydown = e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); goTo(cur + d); } };
-$$('#tabs [data-view]').forEach(b => b.onclick = () => { if (b.dataset.view === view) { if (view === 'page') goTo(NOW); else if (view !== 'year') toTop(); else { only = null; cur = NOW; W = NOW - NOW % 2 - 2; bar(); yearView(); } return; } view = b.dataset.view; draw(); });
+$$('#tabs [data-view]').forEach(b => b.onclick = () => { if (b.dataset.view === view) { if (view === 'today') { setY(pane(), off); hideMenu(1); } else if (view === 'page') goTo(NOW); else if (view !== 'year') toTop(); else { only = null; cur = NOW; W = NOW - NOW % 2 - 2; bar(); yearView(); } return; } view = b.dataset.view; draw(); });
 
 /* ---- find: the box sits by the thumb and the best match sits right above it ---- */
 const found = $('#hits'), fq = $('#q');
-function finding(on) { $('#find').hidden = found.hidden = !on; if (on) { topColor('#fff'); fq.value = q = ''; showHits(); fq.focus(); } else { fq.blur(); fit(); bar(); } }
+function finding(on) { $('#find').hidden = found.hidden = !on; if (on) { topColor('#D9D5E3'); fq.value = q = ''; showHits(); fq.focus(); } else { fq.blur(); fit(); bar(); } }
 function showHits() {
   const t = q.trim().toLowerCase(), L = PL.filter(p => !t || fits(p, t)).sort((a, b) => t ? fits(a, t) - fits(b, t) || byName(b, a) : byName(a, b)), was = cur; cur = NOW;
   const o = only; only = null; found.innerHTML = L.map(p => { const v = t && fits(p, t) === 1 && p.v.find(x => x[0].toLowerCase().includes(t)); const n = Math.min(...G.map(g => nextOf(p, g.k, NOW))), g = G.find(g => nextOf(p, g.k, NOW) === n); return `<button class="rw" data-p="${p.i}"><span><b>${esc(p.n)}</b><em>${v ? esc(v[0]) : status(p) || (n < 99 ? `${g.verb} ${cut(from(NOW + n))}` : '')}</em></span>${strip(p, 20)}</button>`; }).join('') || `<p class="none">No plant or variety called “${esc(q)}.”</p>`; only = o; cur = was;
@@ -212,7 +225,7 @@ function wxSheet(a) {
   const rainSay = wet ? `${wet.week} ${wet.week === 1 ? 'inch' : 'inches'} in the past week, ${wet.next || 'none'} on the way in the next three days.${i >= 6 && i <= 19 ? (wet.week + wet.next < .7 ? ' Beds want about an inch a week, so water deeply.' : wet.week >= 1 ? ' That’s enough. Skip the watering.' : '') : ''}` : '';
   let set = t;
   openSheet(`<h1>Frost and soil</h1>
-  ${N.length ? `<h2>The next ${N.length} nights</h2>${N.map(x => `<div class="nt"><span>${esc(x.t.replace(' night', ''))}</span><i class="w${shade(x.lo)}" style="width:${Math.max(18, Math.min(100, (x.lo - 5) * 1.45))}%;${shade(x.lo) ? '' : 'background:#ECE9F1'}">${x.lo}°</i></div>`).join('')}<p style="padding-top:8px;font-size:17px">Carrboro forecast from ${MON[when.getMonth()]} ${when.getDate()}. Dark blue means cover the beds.</p>` : `<p class="say">No fresh forecast right now, so these are the usual numbers for Chapel Hill.</p>`}
+  ${N.length ? `<h2>The next ${N.length} nights</h2>${N.map(x => `<div class="nt"><span>${esc(x.t.replace(' night', ''))}</span><i class="w${shade(x.lo)}" style="width:${Math.max(18, Math.min(100, (x.lo - 5) * 1.45))}%;${shade(x.lo) ? '' : 'background:#FFC02E'}">${x.lo}°</i></div>`).join('')}<p style="padding-top:8px;font-size:17px">Carrboro forecast from ${MON[when.getMonth()]} ${when.getDate()}. Dark blue means cover the beds.</p>` : `<p class="say">No fresh forecast right now, so these are the usual numbers for Chapel Hill.</p>`}
   ${phone ? `<div class="acts" style="padding-top:14px"><button id="ring" aria-pressed="${!!window.__plannerAlerts}">${window.__plannerAlerts ? 'Frost alerts are on' : 'Turn on frost alerts'}</button></div>` : ''}
   ${year || rainSay ? `<h2>This year so far</h2><ul>${year ? `<li>${esc(year)}</li>` : ''}${rainSay ? `<li>${esc(rainSay)}</li>` : ''}</ul>` : ''}
   <h2>What’s usual</h2><ul><li>Last freeze: <b>${doy(CLI.last)}</b>. 9 years in 10, it’s over by ${doy(CLI.last9)}.</li><li>First freeze: <b>${doy(CLI.first)}</b>. 9 years in 10, it holds off until ${doy(CLI.first9)}.</li><li>Low in ${plain(a)}: <b>${CLI.low[i]}°</b></li></ul>
@@ -228,11 +241,11 @@ function wxSheet(a) {
 /* ---- plant pages, seeds, diary ---- */
 const sheet = $('#sheet');
 function openSheet(html, name, close = 'Close') { const top = sheet.classList.contains('on') && sheet.dataset.n === name ? $('.scroll', sheet).scrollTop : 0; sheet.dataset.n = name; sheet.setAttribute('aria-label', name); sheet.innerHTML = `<div class="scroll">${html}</div><button class="cl">${close}</button>`; $('.scroll', sheet).scrollTop = top; sheet.offsetHeight; sheet.classList.add('on'); $('.cl', sheet).onclick = shut; }
-function shut() { sheet.classList.remove('on'); if (view === 'page') { const j = cur - FIRST; [j - 1, j, j + 1].forEach(k => drawPage(k, 1)); bar(); } else if (view === 'year') { bar(); yearList(); } else VIEWS[view](); }
+function shut() { sheet.classList.remove('on'); if (view === 'page') { const j = cur - FIRST; [j - 1, j, j + 1].forEach(k => drawPage(k, 1)); bar(); } else if (view === 'year') { bar(); yearList(); } else if (view === 'today' || view === 'seeds') posters.draw(); else VIEWS[view](); }
 function plant(i) {
   const p = PL[i], h = mod(NOW), on = G.filter(g => p.on[g.k][h]), nx = G.map(g => [nextOf(p, g.k, NOW), g]).sort((a, b) => a[0] - b[0])[0];
   const ask = Math.min(cur, NOW), act = G.filter(g => p.on[g.k][mod(ask)] || (ask === NOW && p.on[g.k][mod(ask + 1)])), hist = log.filter(l => l.k.endsWith('|' + i)).sort((a, b) => b.s - a.s), star = runs(p.x.map(c => c.includes('*'))), d = !p.d ? '' : p.d === 'Perennial' ? (p.k === 'trees' ? '' : 'Comes back every year.') : /from/.test(p.d) ? p.d.replace(/([\d–]+) from/g, '$1 days from') + '.' : p.d + ' days to harvest.', art = ART[ARTOF[p.a]];
-  sheet.style.setProperty('--tint', on.length ? on[0].hex : '#E4E1EA');
+  sheet.style.setProperty('--tint', on.length ? on[0].hex : '#D9D5E3');
   const near = s => { let a = NOW - mod(NOW) + s; if (a + 1 < NOW) a += 24; return a; };
   const need = p.x.some(c => c.includes('s')) && SOIL[p.n], warm = need && CLI.mean.findIndex(t => t >= need);
   openSheet(`<div class="hd"><div><h1>${esc(p.n)}</h1><p class="fx">${p.sp ? (+p.sp.split('–')[0] >= 48 ? p.sp.split('–').map(x => x / 12).join('–') + ' feet' : esc(p.sp) + ' inches') + ' apart. ' : ''}${esc(d)}${p.y ? ' ' + esc(p.y) : ''}</p></div>${art ? `<svg viewBox="0 0 200 200" aria-hidden="true">${art}</svg>` : ''}</div>
@@ -252,22 +265,6 @@ function plant(i) {
   $$('[data-did]', sheet).forEach(b => b.onclick = () => { tick(b.dataset.did + '|' + i, GK[b.dataset.did].past, ask); plant(i); });
   $$('[data-seed]', sheet).forEach(b => b.onclick = () => { setSeed(b.dataset.seed); plant(i); });
   $$('[data-at]', sheet).forEach(b => b.onclick = () => { sheet.classList.remove('on'); const a = +b.dataset.at; cur = Math.max(FIRST, Math.min(FIRST + COUNT - 1, a)); if (view === 'page') { drawPage(cur - FIRST, 1); goTo(cur); } else if (view === 'year') { bar(); yearList(); } else { view = 'page'; draw(); } });
-}
-const opens = p => { const ks = fromSeed(p) ? ['si', 's', 'g'] : ['t']; if (ks.some(k => p.on[k][mod(NOW)])) return 0; for (let j = 1; j < 24; j++) if (ks.some(k => p.on[k][mod(NOW + j)])) return j; return 99; };
-let allSeeds = 0;
-function seedsView() {
-  const old = $('#book'), y = old ? old.scrollTop : off, L = buying(), rest = PL.filter(p => show(p) && opens(p) < 99), G2 = []; for (let j = 0; j < 24; j++) { const a = rest.filter(p => opens(p) === j).sort(byName); if (a.length) G2.push([j, a]); }
-  const some = allSeeds ? G2 : G2.filter(g => g[0] < 5), left = G2.filter(g => !some.includes(g)).reduce((n, g) => n + g[1].length, 0);
-  v.innerHTML = `<div class="view"><div class="pg scroll" id="book"><div class="in"><div class="top" style="background:#FFD84D"><span>To buy</span><b>${L.length}</b>${L.length ? '<button id="cp">Copy the list</button>' : ''}</div>
-  ${L.length ? `<section class="get">${L.map(p => `<div class="it" style="grid-template-columns:1fr auto"><button class="nm" data-p="${p.i}"><span>${esc(buyName(p))}</span>${p.v.length ? `<small>${esc(p.v.slice(0, 3).map(x => x[0]).join(', '))}</small>` : ''}</button><button class="rm" data-got="${p.i}">Got it</button></div>`).join('')}</section>` : '<section><p class="say">Nothing on the list. Go down the year and tap Buy for anything you’re out of.</p></section>'}
-  ${some.map(([j, a]) => `<section><h2 class="g-c"><span>${j ? `Need by ${from(NOW + j)}` : 'Need now'}</span><span>${a.length}</span></h2>${a.map(p => `<div class="it" style="grid-template-columns:1fr auto" data-r="${p.i}"><button class="nm" data-p="${p.i}"><span>${esc(buyName(p))}</span></button>${haveBuy(p)}</div>`).join('')}</section>`).join('')}
-  ${left ? `<section><button class="more" id="all">Show the other ${left}, through next fall</button></section>` : ''}</div></div></div>`;
-  const B = $('#book'); setY(B, y);
-  $$('[data-p]', B).forEach(b => b.onclick = () => plant(+b.dataset.p)); if ($('#all')) $('#all').onclick = () => { allSeeds = 1; seedsView(); };
-  $$('[data-got]', B).forEach(b => b.onclick = () => { seed[b.dataset.got] = 'have'; save(); seedsView(); });
-  /* the list above grows when you tap Buy; keep the tapped row under the thumb */
-  $$('[data-seed]', B).forEach(b => b.onclick = () => { const i = b.dataset.seed.split(':')[0], at = () => $(`[data-r="${i}"]`).getBoundingClientRect().top, t = at(); setSeed(b.dataset.seed); seedsView(); $('#book').scrollTop += at() - t; });
-  const c = $('#cp'); if (c) c.onclick = async () => { const t = L.map(p => buyName(p) + (p.v.length ? ': ' + p.v.slice(0, 3).map(x => x[0]).join(', ') : '')).join('\n'); try { await navigator.clipboard.writeText(t); c.textContent = 'Copied'; } catch { $('.get').insertAdjacentHTML('afterbegin', `<textarea readonly rows="6" aria-label="Shopping list to copy" style="width:100%;font:16px/1.45 inherit;margin:12px 0;border:3px solid #14121A;padding:8px">${esc(t)}</textarea>`); c.remove(); $('.get textarea').select(); } };
 }
 function diaryView() {
   const y = $('#book') ? $('#book').scrollTop : off, S = [...new Set(log.map(l => l.s))].sort((a, b) => b - a), Y = yr(NOW), n = log.filter(l => yr(l.s) === Y).length;
@@ -305,13 +302,13 @@ function bringBack(given) {
   dirt = d['pp-soil'] && Number.isFinite(d['pp-soil'].t) && Number.isFinite(d['pp-soil'].at) ? { t: d['pp-soil'].t, at: d['pp-soil'].at } : null; flowers = d['pp-flowers'] !== false;
   PL.forEach(setOn); save(); diaryView(); $('#bk').innerHTML = `<p class="say" style="font-size:17px">Done. ${log.length} ${log.length === 1 ? 'thing' : 'things'} in the diary.</p>`;
 }
-const VIEWS = { page: () => pageView(), year: () => yearView(), seeds: () => seedsView(), diary: () => diaryView() };
-addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (sheet.classList.contains('on')) shut(); else if (!found.hidden) finding(0); });
+const VIEWS = { today: () => posters.show('home'), page: () => pageView(), year: () => yearView(), seeds: () => posters.show('order'), diary: () => diaryView() };
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (sheet.classList.contains('on')) shut(); else if (!found.hidden) finding(0); else if (view === 'today' || view === 'seeds') posters.back(); });
 function draw() { v.innerHTML = ''; bar(); sizeUp(); off = tuck; VIEWS[view](); hideMenu(1); }
 draw(); peek();
 
 /* ---- weather: from the iPhone app, or straight from Open-Meteo, or from a copy saved for this page ---- */
-function setWeather(x) { if (!x || !Array.isArray(x.days) || !Number.isFinite(x.at) || x.at <= (wx?.at || 0)) return; wx = x; if (!phone) box.set('pp-wx', x); if (sheet.classList.contains('on')) { if (sheet.dataset.n === 'Frost and soil') wxSheet(NOW); return; } if (view === 'page') drawPage(NOW - FIRST, 1); }
+function setWeather(x) { if (!x || !Array.isArray(x.days) || !Number.isFinite(x.at) || x.at <= (wx?.at || 0)) return; wx = x; if (!phone) box.set('pp-wx', x); if (sheet.classList.contains('on')) { if (sheet.dataset.n === 'Frost and soil') wxSheet(NOW); return; } if (view === 'page') drawPage(NOW - FIRST, 1); else if (view === 'today') posters.draw(); }
 const old = () => +clock() - (wx?.at || 0) > 3 * 36e5;
 async function getWeather() {
   if (phone) return tell({ do: 'weather' });
