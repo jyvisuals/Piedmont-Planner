@@ -60,6 +60,16 @@ final class PlannerUITests: XCTestCase {
 
     private func words(_ has: String) -> XCUIElement { web.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", has)).firstMatch }
 
+    /// Runs first. A simulator that has only just started can drop the very first tap, so spend one here.
+    /// Every later test starts the app from nothing and needs its own first tap to work.
+    func testAAWarmUp() {
+        app.launch()
+        XCTAssertTrue(words("December 24").waitForExistence(timeout: 60))
+        sleep(3)
+        press("Cover the beds. Tonight")
+        print("FIRST TAP \(button("Next, 1 picked").waitForExistence(timeout: 10) ? "worked" : "was dropped by the simulator")")
+    }
+
     /// The first job on a freezing night is to cover the beds. Pick it, do it, and it must still be done after quitting.
     func testAWeekInTheGarden() {
         app.launch()
