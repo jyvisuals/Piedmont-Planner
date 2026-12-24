@@ -30,7 +30,7 @@ final class PlannerUITests: XCTestCase {
     private var web: XCUIElement { app.webViews.firstMatch }
     /// Any kind of control: iOS calls a plain button a button, but one that stays pressed is a switch.
     private func buttons(_ starts: String) -> XCUIElementQuery {
-        let kinds = [XCUIElement.ElementType.button, .switch, .toggle, .toggleButton, .checkBox].map { NSNumber(value: $0.rawValue) }
+        let kinds = [XCUIElement.ElementType.button, .switch, .toggle, .checkBox].map { NSNumber(value: $0.rawValue) }
         return web.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ AND elementType IN %@", starts, kinds))
     }
     private func button(_ starts: String) -> XCUIElement { buttons(starts).firstMatch }
