@@ -40,13 +40,13 @@ struct PlannerWidgetView: View {
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 1) {
                     Text(facts.frost).font(.headline).lineLimit(2).minimumScaleFactor(0.8)
-                    Text(facts.more).font(.caption).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(facts.level < 3 ? facts.jobs.first?.text ?? facts.more : facts.more).font(.caption).lineLimit(1).minimumScaleFactor(0.8)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-            default: TodayView(facts: facts, plain: plain)
+            default: NextView(facts: facts, plain: plain)
             }
         }
-        .containerBackground(.white, for: .widget)
+        .containerBackground(Color(hex: "#FFD84D"), for: .widget)
     }
 }
 
@@ -55,7 +55,7 @@ struct PlannerWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PlannerWidget", provider: PlannerProvider()) { PlannerWidgetView(facts: $0.facts) }
             .configurationDisplayName("In the garden")
-            .description("Frost, soil and what to do these two weeks.")
+            .description("Your next few jobs, and whether to cover the beds.")
             .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
             .contentMarginsDisabled()
     }

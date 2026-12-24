@@ -1,9 +1,9 @@
 import Foundation
 import JavaScriptCore
 
-/// What the widget shows. Worked out by engine.js, so the page, the widget and the alerts always agree.
+/// What the widget shows. Worked out by today.js, so the start screen, the widget and the alerts always agree.
 struct Facts: Codable, Equatable {
-    struct Job: Codable, Equatable, Hashable { var text: String; var note: String; var last: Bool }
+    struct Job: Codable, Equatable, Hashable { var text: String; var note: String; var last: Bool; var color: String; var picked: Bool }
     var label: String
     var days: String
     var tint: String
@@ -15,25 +15,29 @@ struct Facts: Codable, Equatable {
     var jobs: [Job]
     var harvest: Int
 
-    static let sample = Facts(label: "Late April", days: "16–30", tint: "#FF9FBA", frost: "No freeze through Thursday night.", more: "The lowest is 46°, Sunday night.", level: 0, soil: 62, soilFrom: "soil now",
-                              jobs: [Job(text: "Start basil", note: "Indoors, last chance", last: true), Job(text: "Transplant tomatoes", note: "", last: false), Job(text: "Take the soil’s temperature", note: "", last: false)], harvest: 12)
+    static let sample = Facts(label: "Saturday", days: "Apr 17", tint: "#FFD84D", frost: "No freeze through Thursday night.", more: "The lowest is 46°, Sunday night.", level: 0, soil: 62, soilFrom: "soil now",
+                              jobs: [Job(text: "Plant out tomatoes", note: "Started 6 weeks ago", last: false, color: "#B49CFF", picked: false), Job(text: "Sow bush beans", note: "", last: false, color: "#74C947", picked: false), Job(text: "Sow basil indoors", note: "", last: false, color: "#6DB3FF", picked: false)], harvest: 3)
 }
 
-struct FrostAlert: Codable, Equatable { var id: String; var at: Double; var title: String; var body: String }
+/// `from` is when this cold spell's first alert was due.
+struct FrostAlert: Codable, Equatable { var id: String; var at: Double; var from: Double; var title: String; var body: String }
 
-/// Runs the planner's own engine.js and data.js, the same files the page uses.
+/// Runs the planner's own files, the same ones the page uses.
 final class Engine {
     private let js: JSContext
 
     init?(bundle: Bundle = .main) {
         guard let js = JSContext() else { return nil }
         self.js = js
-        for name in ["data", "engine"] {
+        for name in ["data", "engine", "how", "today"] {
             guard let url = bundle.url(forResource: name, withExtension: "js", subdirectory: "phone"), let code = try? String(contentsOf: url, encoding: .utf8) else { return nil }
             js.evaluateScript(code)
         }
         js.evaluateScript("""
-        function ask(what, ms, state) { const s = JSON.parse(state); return JSON.stringify(Planner(DATA, { now: () => new Date(ms), get: () => s })[what]()); }
+        function ask(what, ms, state) {
+          const s = JSON.parse(state), given = { now: () => new Date(ms), get: () => s }, plan = Planner(DATA, given);
+          return JSON.stringify(what === "widget" ? Today(DATA, plan, given).widget() : plan[what]());
+        }
         function weather(raw, ms) { return JSON.stringify(Planner.fromOpenMeteo(raw, new Date(ms))); }
         function weatherURL() { return Planner.weatherURL(); }
         """)

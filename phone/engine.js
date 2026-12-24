@@ -88,11 +88,19 @@
       if (min.lo <= 32) return [`Freezing ${min.s}, ${min.lo}°.`, 'Winter crops can take it. No covers needed.', 2];
       return [`No freeze through ${last.s}.`, `The lowest is ${min.lo}°, ${min.s}.`, min.lo <= NIP ? 1 : 0];
     };
-    /* one alert per cold night, at 4 in the afternoon, worded so an old forecast owns up to its age */
-    const alerts = () => nights().filter(x => x.lo <= COVER || (x.lo <= NIP && tenderOut(plus(x.n)))).map(x => {
-      const at = plus(x.n - 1); at.setHours(16, 0, 0, 0); const made = new Date(get().wx.at), same = iso(made) === iso(at);
-      return { id: 'frost-' + x.eve, at: +at, title: x.lo <= COVER ? 'Cover the beds tonight' : 'Cover the tender plants tonight', body: `Down to ${x.lo}°.${same ? '' : ` That’s ${DAY[made.getDay()]}’s forecast.`}` };
-    }).filter(x => x.at > +now());
+    /* one alert when it's time to cover, at 4 in the afternoon, however many cold nights follow. It says how long to leave them on,
+       and an old forecast owns up to its age. `from` is when the cold spell's first alert was due, so the phone can tell if you've had it */
+    const alerts = () => {
+      const N = nights(), wx = get().wx, o = []; if (!N.length) return o;
+      const lows = Object.fromEntries([...(Array.isArray(wx.past) ? wx.past : []), ...wx.days].filter(d => Number.isFinite(d?.lo)).map(d => [d.d, Math.round(d.lo)]));
+      const level = n => { const d = plus(n), lo = lows[iso(d)]; return lo === undefined ? 0 : lo <= COVER ? 2 : lo <= NIP && tenderOut(d) ? 1 : 0; }, four = n => { const d = plus(n - 1); d.setHours(16, 0, 0, 0); return +d; }, made = new Date(wx.at);
+      for (const x of N) {
+        const L = level(x.n); if (!L || four(x.n) <= +now()) continue; let first = x.n, last = x.n; while (level(first - 1) >= L && first > -60) first--; while (level(last + 1)) last++;
+        const from = four(first); if (o.some(y => y.from === from)) continue; const end = N.find(y => y.n === last);
+        o.push({ id: 'frost-' + x.eve, at: four(x.n), from, title: L > 1 ? 'Cover the beds tonight' : 'Cover the tender plants tonight', body: `Down to ${x.lo}°.${last > x.n && end ? ` Leave them on through ${DAY[plus(last - 1).getDay()]} night.` : ''}${iso(made) === iso(new Date(four(x.n))) ? '' : ` That’s ${DAY[made.getDay()]}’s forecast.`}` });
+      }
+      return o;
+    };
 
     /* soil: your own thermometer wins for ten days, then today's model, then what's normal */
     const reading = () => { const d = get().dirt; return d && now() - d.at < 10 * DAYMS ? d.t : null; };
@@ -125,17 +133,7 @@
       return '';
     };
 
-    /* the Home Screen widget: one frost line and the few jobs that matter most */
-    const widget = () => {
-      const f = frostSay() || normalFrost(mod(NOW)), pick = [];
-      const cap = t => t[0].toUpperCase() + t.slice(1), does = { si: p => ['Start ' + say(p), 'Indoors'], s: p => ['Sow ' + say(p), ''], g: p => [cap(say(p)), 'Greenhouse'], t: p => ['Transplant ' + say(p), ''] };
-      for (const g of G) if (g.k !== 'h') for (const j of jobs(g.k, NOW)) if (!did(g.k + '|' + j.p.i, NOW) && !wait(j.p, g.k, NOW)) { const [text, where] = does[g.k](j.p); pick.push({ rank: j.last ? 0 : j.fresh ? 1 : 3, text, note: j.last && final(j.p, g.k, NOW) ? where ? where + ', last chance' : 'Last chance' : where, last: j.last && final(j.p, g.k, NOW) }); }
-      CHORE[mod(NOW)].forEach((c, n) => { if (!did('c' + n, NOW)) pick.push({ rank: 2, text: c[0], note: '', last: false }); });
-      pick.sort((a, b) => a.rank - b.rank);
-      return { label: label(NOW, 0), days: days(NOW), tint: Planner.TINT[mo(NOW)], frost: f[0], more: f[1], level: f[2], soil: soilAt(NOW), soilFrom: soilFrom(NOW), jobs: pick.slice(0, 5).map(({ text, note, last }) => ({ text, note, last })), harvest: jobs('h', NOW).length };
-    };
-
-    return { NOW, G, GK, MON, DAY, mod, mo, yr, label, low, from, to, days, cut, doy, iso, plus, planted, setOn, covered, show, byName, say, endOf, nextOf, runs, fromSeed, jobs, anytime, final, hits, did, fresh, nights, shade, normalFrost, frostSay, alerts, reading, modelled, soilAt, soilFrom, normalMean, season, rain, wait, widget, COVER, NIP };
+    return { NOW, G, GK, MON, DAY, mod, mo, yr, label, low, from, to, days, cut, doy, iso, plus, planted, setOn, covered, show, byName, say, endOf, nextOf, runs, fromSeed, jobs, anytime, final, hits, did, fresh, nights, shade, normalFrost, frostSay, alerts, reading, modelled, soilAt, soilFrom, normalMean, season, rain, wait, COVER, NIP };
   }
 
   /* a color for each month, January first */

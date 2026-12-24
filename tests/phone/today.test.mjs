@@ -75,3 +75,10 @@ test('coming up shows every opening once, on the right date', () => {
 test('the order list goes by when you’d plant it', () => {
   const { T, E } = garden('2026-12-24T09:00:00', { seed: { [id('Tomatoes')]: 'buy', [id('Garlic')]: 'buy', [id('Kale')]: 'have' } }), L = T.toBuy(); assert.deepEqual(L.map(g => names(g.items)), [['Tomatoes'], ['Garlic']]); assert.ok(L[0].a > E.NOW && L[0].a < L[1].a);
 });
+test('the widget has something to say every day of the year', () => {
+  for (let n = 0; n < 366; n++) { const w = garden(+new Date(2028, 0, 1 + n, 9)).T.widget(), s = JSON.stringify(w); assert.ok(w.frost && w.more && w.jobs.length >= 2 && w.jobs.length <= 5 && Number.isInteger(w.soil), s); for (const j of w.jobs) assert.ok(j.text.length < 40 && j.note.length < 26 && /^#/.test(j.color), j.text + ' ' + j.note); assert.doesNotMatch(s, /undefined|NaN|null/); }
+});
+test('the widget leads with what you picked, then the same next job as the start screen', () => {
+  const now = '2027-03-06T09:00:00', plain = garden(now).T; assert.equal(plain.widget().jobs[0].text, plain.list[plain.list.order[0]][0].job); const beets = 's|' + id('Beets'), g = garden(now, { picks: { [beets]: { at: at(now) } } }); assert.equal(g.T.widget().jobs[0].text, 'Sow beets');
+  g.S.log.push(g.T.note(beets)); g.T.build(); assert.ok(!g.T.widget().jobs.some(j => j.text === 'Sow beets'), 'done jobs leave the widget'); assert.equal(plain.widget().days, 'Mar 6'); assert.equal(plain.widget().label, 'Saturday');
+});

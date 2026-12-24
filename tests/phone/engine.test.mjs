@@ -94,7 +94,9 @@ test('Open-Meteo’s answer turns into ours', () => {
   assert.throws(() => Planner.fromOpenMeteo({ error: true, reason: 'nope' }, when)); assert.throws(() => Planner.fromOpenMeteo('not json', when)); assert.throws(() => Planner.fromOpenMeteo(answer(new Date('2026-11-01T09:00')), when));
   assert.match(Planner.weatherURL(), /^https:\/\/api\.open-meteo\.com\//);
 });
-test('the widget has something to say every day of the year', () => {
-  for (let n = 0; n < 366; n++) { const d = new Date(2028, 0, 1 + n, 9), w = mk(d).widget(); assert.ok(w.frost && w.more && w.jobs.length >= 3 && w.jobs.length <= 5 && Number.isInteger(w.soil), iso(d)); for (const j of w.jobs) assert.ok(j.text.length < 48 && j.note.length < 26, j.text + ' ' + j.note); assert.doesNotMatch(JSON.stringify(w), /undefined|NaN|null/); }
+test('a cold spell gets one alert, which says how long to leave the covers on', () => {
+  const t = '2026-12-24T09:00', a = mk(t, { wx: wx(t, [40, 22, 20, 24, 23, 40, 41]) }).alerts(); assert.equal(a.length, 1); assert.equal(a[0].body, 'Down to 22°. Leave them on through Sunday night.');
+  /* the next morning it's the same spell: the date it started hasn't moved, so the phone knows it already told you */
+  const n = '2026-12-25T09:00', b = mk(n, { wx: wx(n, [22, 20, 24, 23, 40, 41], { past: [{ d: '2026-12-24', lo: 40, hi: 50, rain: 0 }] }) }).alerts(); assert.equal(b.length, 1); assert.equal(b[0].from, a[0].from); assert.equal(b[0].at, a[0].at + 864e5);
 });
-test('ticking a job takes it off the widget', () => { const t = '2027-04-20T09:00', a = mk(t).widget().jobs[0].text, i = DATA.PL.findIndex(p => /basil/i.test(p.n)); assert.match(a, /basil/); const E = mk(t); assert.ok(!mk(t, { log: [{ k: 'si|' + i, t: '', s: E.NOW, at: 1 }] }).widget().jobs.some(j => j.text === 'Start basil')); });
+test('a freeze that gets worse is worth a second alert', () => { const t = '2026-11-02T09:00', a = mk(t, { wx: wx(t, [50, 34, 24, 50]) }).alerts(); assert.deepEqual(a.map(x => x.title), ['Cover the tender plants tonight', 'Cover the beds tonight']); assert.notEqual(a[0].from, a[1].from); });

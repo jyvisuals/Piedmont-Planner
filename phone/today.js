@@ -95,7 +95,7 @@
     build();
 
     /* ---- done. A crop you picked for outside can end up in the greenhouse, so what you did is kept with the pick ---- */
-    const picks = () => get().picks, entry = id => { const w = picks()[id], L = get().log; return (w?.did && L.find(l => l.at === w.did && l.k === w.as)) || L.find(l => l.k === id && (l.f ?? l.s) === NOW) || null; };
+    const picks = () => get().picks || {}, entry = id => { const w = picks()[id], L = get().log; return (w?.did && L.find(l => l.at === w.did && l.k === w.as)) || L.find(l => l.k === id && (l.f ?? l.s) === NOW) || null; };
     const isDone = id => !!entry(id), did = id => entry(id)?.k.split('|')[0], seedy = x => !!x.p && x.k !== 't' && x.k !== 'h';
     const outcome = id => { const l = entry(id), x = X[id]; if (!l || !x) return ''; if (!x.p) return 'Done.'; const k = l.k.split('|')[0]; if (k === 'h') return 'Picked.'; if (k === 'si') { const o = outSay(x.p, l.at); return o ? `Goes outside ${o}.` : 'Started.'; } const r = ready(x.p, { k: x.k === 't' ? 't' : 's', at: l.at }); return r ? `${x.p.f ? 'Flowers' : 'Pick'} around ${date(r)}.` : 'In the ground.'; };
     /* what goes in the diary. Same shape it has always been */
@@ -124,7 +124,15 @@
     function seeds() { const R = new Map(); for (const p of PL) { const a = nextSow(p), want = get().seed[p.i] === 'buy'; if (!want && (a === null || !show(p))) continue; const w = a ?? NOW; if (!R.has(w)) R.set(w, []); R.get(w).push({ i: p.i, p, name: name(p), k: 's', a: w, mine: mine(p) }); } return [...R].sort((x, y) => x[0] - y[0]).map(([a, items]) => ({ a, items: items.sort((x, y) => y.mine - x.mine || x.name.localeCompare(y.name)) })); }
     const toBuy = () => seeds().map(g => ({ a: g.a, items: g.items.filter(x => get().seed[x.i] === 'buy') })).filter(g => g.items.length);
 
-    return { NOW, KINDS, KIND, NAME, WHERE, COLOR, build, get list() { return list; }, get X() { return X; }, weather, title: () => date(now()), date, name, mine, known: () => PL.filter(p => H[p.i] || get().seed[p.i]).length, isDone, did, entry, outcome, note, livePicks, seedy, outSay, outAt, ready, inTray, inBeds, ahead, seeds, toBuy, when, slot, start };
+    /* ---- the Home Screen widget: today, the frost line, and your next few jobs. Same list as the start screen ---- */
+    function widget() {
+      const W = weather(), left = x => !isDone(x.id), out = [], add = x => { if (x && !out.includes(x) && out.length < 5) out.push(x); }, fits = L => L.filter(x => left(x) && !x.already && !x.wait && x.score > -50);
+      for (const id of Object.keys(livePicks())) if (left(X[id])) add(X[id]);
+      const S = list.order.filter(k => k !== 'h' || list.h.some(x => x.mine)).map(k => fits(k === 'h' ? list.h.filter(x => x.mine) : list[k])); for (let n = 0; n < 3; n++) for (const L of S) add(L.find(x => !out.some(y => y === x || (x.p && y.p === x.p)))); const rest = list.c.find(x => x.score === -100); if (rest && out.length < 4) add(rest);
+      const note = x => /^Last chance/.test(x.why || '') ? 'Last chance' : x.k === 'h' && x.last ? 'Last two weeks' : x.ready ? x.why.split('. ')[0].replace(/\.$/, '') : x.score === -100 ? 'It’s on the list' : '';
+      return { label: E.DAY[now().getDay()], days: date(now()).replace(/^(\w{3})\w*/, '$1'), tint: '#FFD84D', frost: W.say, more: W.live && W.old ? `${W.more} ${W.old}.` : W.more, level: W.level, soil: W.soil, soilFrom: W.soilFrom, jobs: out.map(x => ({ text: x.job, note: note(x), last: /^Last/.test(note(x)), color: COLOR[x.k], picked: !!picks()[x.id] })), harvest: list.h.filter(x => x.mine && left(x)).length };
+    }
+    return { NOW, KINDS, KIND, NAME, widget, WHERE, COLOR, build, get list() { return list; }, get X() { return X; }, weather, title: () => date(now()), date, name, mine, known: () => PL.filter(p => H[p.i] || get().seed[p.i]).length, isDone, did, entry, outcome, note, livePicks, seedy, outSay, outAt, ready, inTray, inBeds, ahead, seeds, toBuy, when, slot, start };
   }
   root.Today = Today;
   if (typeof module !== 'undefined' && module.exports) module.exports = Today;

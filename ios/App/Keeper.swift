@@ -89,13 +89,25 @@ final class Keeper {
         }
     }
 
+    /// One alert per cold spell. If this spell's alert has already gone off, stay quiet.
+    static func due(_ saved: Saved, alerts: [FrostAlert], now: Date) -> (saved: Saved, alerts: [FrostAlert]) {
+        var saved = saved
+        let gone = (saved.planned ?? []).filter { $0 <= now.timeIntervalSince1970 * 1000 }
+        saved.told = (gone + [saved.told].compactMap { $0 }).max()
+        let fresh = alerts.filter { alert in saved.told.map { $0 < alert.from } ?? true }
+        saved.planned = fresh.map(\.at)
+        return (saved, fresh)
+    }
+
     /// Replaces every waiting frost alert with what the newest forecast says.
     func scheduleAlerts() async {
         let center = UNUserNotificationCenter.current()
         let waiting = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix("frost-") }
         center.removePendingNotificationRequests(withIdentifiers: waiting)
-        guard saved.alerts, let engine else { return }
-        for request in Self.requests(for: engine.alerts(saved, now: Clock.now)) { try? await center.add(request) }
+        let due = Self.due(saved, alerts: saved.alerts ? engine?.alerts(saved, now: Clock.now) ?? [] : [], now: Clock.now)
+        saved = due.saved
+        _ = keep()
+        for request in Self.requests(for: due.alerts) { try? await center.add(request) }
     }
 
     func planNextLook() {

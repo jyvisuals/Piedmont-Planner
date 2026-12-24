@@ -5,6 +5,9 @@ struct Saved: Codable, Equatable {
     var values: [String: String] = [:]
     var alerts = false
     var weather: String?
+    /// When the frost alerts now waiting are due, and when the last one went off.
+    var planned: [Double]?
+    var told: Double?
 
     /// The entries as one JavaScript object, safe to drop inside a script tag.
     var script: String { Saved.object(values.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }) }
@@ -14,7 +17,7 @@ struct Saved: Codable, Equatable {
         func entry(_ text: String?, or empty: String) -> String { text.flatMap { Saved.isJSON($0) ? $0 : nil } ?? empty }
         return Saved.object([
             ("log", entry(values["pp-log"], or: "[]")), ("seed", entry(values["pp-seed"], or: "{}")), ("grown", entry(values["pp-grown"], or: "{}")),
-            ("flowers", entry(values["pp-flowers"], or: "true")), ("dirt", entry(values["pp-soil"], or: "null")), ("wx", entry(weather, or: "null"))
+            ("flowers", entry(values["pp-flowers"], or: "true")), ("dirt", entry(values["pp-soil"], or: "null")), ("picks", entry(values["pp-picks"], or: "{}")), ("wx", entry(weather, or: "null"))
         ])
     }
 

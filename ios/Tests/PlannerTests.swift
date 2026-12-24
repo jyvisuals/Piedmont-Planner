@@ -27,7 +27,8 @@ final class EngineTests: XCTestCase {
         for n in stride(from: 0, to: 366, by: 3) {
             let when = Calendar.current.date(byAdding: .day, value: n, to: day("2028-01-01 09:00"))!
             let facts = try XCTUnwrap(engine.facts(Saved(), now: when), "\(when)")
-            XCTAssertGreaterThanOrEqual(facts.jobs.count, 3)
+            XCTAssertGreaterThanOrEqual(facts.jobs.count, 2)
+            XCTAssertTrue(facts.jobs.allSatisfy { $0.color.hasPrefix("#") })
             XCTAssertTrue(facts.tint.hasPrefix("#"))
         }
     }
@@ -38,21 +39,24 @@ final class EngineTests: XCTestCase {
         var facts = try XCTUnwrap(engine.facts(saved, now: now))
         XCTAssertEqual(facts.frost, "Cover the tender plants tonight.")
         XCTAssertEqual(facts.soil, 58)
-        let first = try XCTUnwrap(facts.jobs.first).text
-        XCTAssertEqual(first, "Start basil")
-        let log = try XCTUnwrap(basilStarted(now))
-        saved.values["pp-log"] = log
+        let basil = try XCTUnwrap(basilStarted(now))
+        saved.values["pp-picks"] = basil.pick
         facts = try XCTUnwrap(engine.facts(saved, now: now))
-        XCTAssertFalse(facts.jobs.contains { $0.text == first }, "ticked jobs leave the widget")
+        XCTAssertEqual(facts.jobs.first?.text, "Sow basil indoors", "what you picked comes first")
+        XCTAssertEqual(facts.jobs.first?.picked, true)
+        saved.values["pp-log"] = basil.log
+        facts = try XCTUnwrap(engine.facts(saved, now: now))
+        XCTAssertFalse(facts.jobs.contains { $0.text == "Sow basil indoors" }, "ticked jobs leave the widget")
     }
 
     /// The diary points at plants by number, so look the number up rather than trust it here.
-    private func basilStarted(_ now: Date) -> String? {
+    private func basilStarted(_ now: Date) -> (log: String, pick: String)? {
         let url = Bundle.main.url(forResource: "data", withExtension: "js", subdirectory: "phone")!
         let lines = try! String(contentsOf: url, encoding: .utf8).components(separatedBy: "\n").filter { $0.hasPrefix("{\"n\":") }
         guard let i = lines.firstIndex(where: { $0.hasPrefix("{\"n\":\"Basil\"") }) else { return nil }
         let c = Calendar.current.dateComponents([.year, .month, .day], from: now)
-        return "[{\"k\":\"si|\(i)\",\"t\":\"Basil\",\"s\":\(c.year! * 24 + (c.month! - 1) * 2 + (c.day! > 15 ? 1 : 0)),\"at\":1}]"
+        let at = now.timeIntervalSince1970 * 1000
+        return ("[{\"k\":\"si|\(i)\",\"t\":\"Basil\",\"s\":\(c.year! * 24 + (c.month! - 1) * 2 + (c.day! > 15 ? 1 : 0)),\"at\":\(at)}]", "{\"si|\(i)\":{\"at\":\(at)}}")
     }
 
     @MainActor func testAlertsLandAtFourInTheAfternoonOfColdNights() throws {
@@ -65,6 +69,20 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(when.map(\.day), [24, 26])
         XCTAssertEqual(when.map(\.hour), [16, 16])
         XCTAssertTrue(engine.alerts(Saved(), now: now).isEmpty)
+    }
+
+    /// Four cold nights, one alert. The next morning's forecast doesn't bring it back.
+    @MainActor func testAColdSpellIsOneAlert() throws {
+        let monday = day("2026-12-24 09:00"), tuesday = day("2026-12-25 09:00")
+        var saved = Saved(alerts: true, weather: forecast(from: monday, lows: [40, 22, 20, 24, 23, 40]))
+        let first = Keeper.due(saved, alerts: engine.alerts(saved, now: monday), now: monday)
+        XCTAssertEqual(first.alerts.map(\.body), ["Down to 22°. Leave them on through Sunday night."])
+        saved = first.saved
+        saved.weather = forecast(from: tuesday, lows: [22, 20, 24, 23, 40])
+        let again = engine.alerts(saved, now: tuesday)
+        XCTAssertEqual(again.count, 1)
+        XCTAssertTrue(Keeper.due(saved, alerts: again, now: tuesday).alerts.isEmpty, "it already told you")
+        XCTAssertEqual(Keeper.due(Saved(alerts: true), alerts: again, now: tuesday).alerts.count, 1, "unless it never got the chance")
     }
 
     func testNonsenseIsRefused() {
@@ -96,6 +114,16 @@ final class ShelfTests: XCTestCase {
         let saved = Saved(values: ["pp-log": "[{\"k\":\"own1\",\"t\":\"Peach & <b>fig</b> 🍑\"}]", "pp-flowers": "false"], alerts: true, weather: "{\"at\":1}")
         try shelf.write(saved)
         XCTAssertEqual(shelf.read(), saved)
+    }
+
+    /// What the app before this one wrote still opens.
+    func testAnOlderFileStillOpens() throws {
+        try FileManager.default.createDirectory(at: shelf.folder, withIntermediateDirectories: true)
+        try Data("{\"values\":{\"pp-log\":\"[{\\\"k\\\":\\\"own1\\\",\\\"t\\\":\\\"Peach\\\",\\\"s\\\":48647,\\\"at\\\":1}]\"},\"alerts\":true}".utf8).write(to: shelf.folder.appendingPathComponent("planner.json"))
+        let saved = shelf.read()
+        XCTAssertTrue(saved.values["pp-log"]?.contains("Peach") ?? false)
+        XCTAssertTrue(saved.alerts)
+        XCTAssertNil(saved.told)
     }
 
     func testADamagedFileIsSetAsideNotOverwritten() throws {
@@ -132,7 +160,7 @@ final class ShelfTests: XCTestCase {
 final class PageTests: XCTestCase {
     @MainActor func testPageFilesStayInTheirFolder() throws {
         let files = PageFiles { "window.__plannerSaved={}" }
-        for name in ["index.html", "style.css", "data.js", "engine.js", "app.js", "fonts/figtree-latin-700-normal.woff2", "fonts/big-shoulders-display-latin-900-normal.woff2"] {
+        for name in ["index.html", "style.css", "posters.css", "data.js", "engine.js", "pics.js", "how.js", "today.js", "posters.js", "app.js", "fonts/figtree-latin-700-normal.woff2", "fonts/big-shoulders-display-latin-900-normal.woff2"] {
             XCTAssertNotNil(files.file(for: URL(string: "planner://app/\(name)")!), name)
         }
         for bad in ["planner://app/../Info.plist", "planner://app/%2e%2e/PlannerInfo.html", "planner://app/missing.js", "https://example.com/index.html"] { XCTAssertNil(files.file(for: URL(string: bad)!), bad) }
@@ -154,7 +182,7 @@ final class WidgetPictures: XCTestCase {
         ]
         for (name, now, weather) in cases {
             let facts = try XCTUnwrap(engine.facts(Saved(weather: weather), now: now))
-            for (size, view) in [(CGSize(width: 158, height: 158), AnyView(TodayView(facts: facts))), (CGSize(width: 338, height: 158), AnyView(MediumView(facts: facts))), (CGSize(width: 141, height: 141), AnyView(TodayView(facts: facts))), (CGSize(width: 292, height: 141), AnyView(MediumView(facts: facts)))] {
+            for (size, view) in [(CGSize(width: 158, height: 158), AnyView(NextView(facts: facts))), (CGSize(width: 338, height: 158), AnyView(MediumView(facts: facts))), (CGSize(width: 141, height: 141), AnyView(NextView(facts: facts))), (CGSize(width: 292, height: 141), AnyView(MediumView(facts: facts)))] {
                 let renderer = ImageRenderer(content: view.frame(width: size.width, height: size.height).clipShape(RoundedRectangle(cornerRadius: 22)))
                 renderer.scale = 3
                 let picture = XCTAttachment(image: try XCTUnwrap(renderer.uiImage))
