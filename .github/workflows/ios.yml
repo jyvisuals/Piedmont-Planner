@@ -69,6 +69,11 @@ jobs:
                       shutil.copy('raw/' + a['exportedFileName'], 'shots/' + n)
           print(len(os.listdir('shots')), sorted(os.listdir('shots')))
           PY
+      - name: Print a small contact sheet to the log
+        if: always()
+        run: |
+          python3 -m venv .pic && .pic/bin/pip -q install pillow
+          .pic/bin/python scripts/ios/contact_sheet.py shots
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "app-screens-${{ matrix.phone }}", path: shots, retention-days: 14 }
