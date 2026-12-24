@@ -46,6 +46,16 @@ final class PlannerUITests: XCTestCase {
         }
         one.tap()
     }
+    /// Reads down the page until something is well inside the screen. Prints how many swipes that took.
+    private func reach(_ starts: String) {
+        var swipes = 0
+        while swipes < 5, !buttons(starts).allElementsBoundByIndex.contains(where: { $0.isHittable && $0.frame.maxY < web.frame.maxY - 60 }) {
+            web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(forDuration: 0.05, thenDragTo: web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)))
+            sleep(1)
+            swipes += 1
+        }
+        print("SWIPES to \(starts): \(swipes)")
+    }
     /// The menu hides above the page until you scroll up. Pull down gently from the middle, then press.
     private func menu(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
         // Tucked away it can sit right under the clock, where iOS says it can be touched. It can't.
@@ -86,8 +96,9 @@ final class PlannerUITests: XCTestCase {
         press("Close")
 
         // Then something to sow: check the seeds, read the steps, tick it.
-        web.swipeUp(velocity: .slow)
+        XCTAssertTrue(words("December 24").waitForExistence(timeout: 5))
         sleep(1)
+        reach("Bulb onions")
         press("Bulb onions")
         shot("2-picked")
         press("Next, 1 picked")

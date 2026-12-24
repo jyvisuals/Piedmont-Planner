@@ -73,7 +73,7 @@ jobs:
           # Slow Macs sometimes give up before the simulator has finished starting, so start it first.
           xcrun simctl boot "$SIM" || true
           xcrun simctl bootstatus "$SIM" -b | tail -3
-          run() { rm -rf build/result.xcresult; xcodebuild "$@" -project ios/PiedmontPlanner.xcodeproj -scheme PiedmontPlanner -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath build/sim 2>&1 | tee build/log.txt | grep -E "error:|warning: .*(ios|App|Shared|Widget)/|Test Case|Executed|LIVE FORECAST|FIRST TAP|\*\* |failed|Testing failed" | tail -120; }
+          run() { rm -rf build/result.xcresult; xcodebuild "$@" -project ios/PiedmontPlanner.xcodeproj -scheme PiedmontPlanner -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath build/sim 2>&1 | tee build/log.txt | grep -E "error:|warning: .*(ios|App|Shared|Widget)/|Test Case|Executed|LIVE FORECAST|FIRST TAP|SWIPES|\*\* |failed|Testing failed" | tail -120; }
           mkdir -p build
           run build-for-testing
           # A lost tap on a slow Mac gets one more try. The log shows both, so a test that needed it isn't hidden.
