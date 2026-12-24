@@ -1,11 +1,12 @@
 import XCTest
 
+@MainActor
 final class PlannerUITests: XCTestCase {
     private var app: XCUIApplication!
     /// 9 in the morning on December 24, 2026, wherever this Mac is.
     private let now = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 24, hour: 9))!
 
-    override func setUp() {
+    override func setUp() async throws {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchEnvironment = ["PLANNER_FOLDER": "ui-\(UUID().uuidString)", "PLANNER_NOW": "\(now.timeIntervalSince1970 * 1000)", "PLANNER_WEATHER": weather(lows: [40, 22, 30, 41, 40, 42, 43, 44, 41]), "PLANNER_RESET": "1"]

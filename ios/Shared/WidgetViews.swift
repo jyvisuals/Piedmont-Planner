@@ -24,7 +24,7 @@ struct TodayView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 2)
-            .background(plain ? .clear : Color(hex: facts.tint))
+            .background(plain ? Color.clear : Color(hex: facts.tint))
             if !plain { Color.ink.frame(height: 2.5) }
             VStack(alignment: .leading, spacing: 1) {
                 Text(facts.frost).font(.system(size: 14, weight: .bold)).lineLimit(3).minimumScaleFactor(0.8)
@@ -33,7 +33,7 @@ struct TodayView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(.horizontal, 14).padding(.top, 8).padding(.bottom, 8)
             .foregroundStyle(plain ? Color.primary : facts.level == 3 ? .white : .ink)
-            .background(plain ? .clear : .frost(facts.level))
+            .background(plain ? Color.clear : Color.frost(facts.level))
         }
         .foregroundStyle(plain ? Color.primary : .ink)
         .accessibilityElement(children: .combine)
@@ -60,13 +60,13 @@ struct JobsView: View {
             if facts.harvest > 0 {
                 Text("\(facts.harvest) to pick").font(.system(size: 14, weight: .bold))
                     .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
-                    .background(plain ? .clear : Color(hex: "#FFC02E")).padding(.horizontal, -12)
+                    .background(plain ? Color.clear : Color(hex: "#FFC02E")).padding(.horizontal, -12)
             }
         }
         .padding(.horizontal, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .foregroundStyle(plain ? Color.primary : .ink)
-        .background(plain ? .clear : .white)
+        .background(plain ? Color.clear : Color.white)
     }
 }
 

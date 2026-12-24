@@ -11,9 +11,10 @@ struct Saved: Codable, Equatable {
 
     /// What engine.js expects to be handed.
     var state: String {
-        Saved.object([
-            ("log", values["pp-log"] ?? "[]"), ("seed", values["pp-seed"] ?? "{}"), ("grown", values["pp-grown"] ?? "{}"),
-            ("flowers", values["pp-flowers"] ?? "true"), ("dirt", values["pp-soil"] ?? "null"), ("wx", weather ?? "null")
+        func entry(_ text: String?, or empty: String) -> String { text.flatMap { Saved.isJSON($0) ? $0 : nil } ?? empty }
+        return Saved.object([
+            ("log", entry(values["pp-log"], or: "[]")), ("seed", entry(values["pp-seed"], or: "{}")), ("grown", entry(values["pp-grown"], or: "{}")),
+            ("flowers", entry(values["pp-flowers"], or: "true")), ("dirt", entry(values["pp-soil"], or: "null")), ("wx", entry(weather, or: "null"))
         ])
     }
 
