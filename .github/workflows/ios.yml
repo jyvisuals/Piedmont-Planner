@@ -1,0 +1,29 @@
+name: iPhone app
+
+on:
+  push:
+    branches: [iphone-app]
+  pull_request:
+    paths: ['ios/**', 'phone/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcrun simctl list devices available | grep -i iphone | head -20
+          xcrun simctl list runtimes
+          which xcodegen || true
