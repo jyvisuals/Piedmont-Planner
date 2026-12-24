@@ -1,10 +1,12 @@
 name: iPhone app
 
+# Tests the phone page, then builds the iPhone app and drives it in a simulator.
+# Nothing here publishes anything: the live site only ever deploys from main.
 on:
   push:
     branches: [iphone-app]
   pull_request:
-    paths: ['ios/**', 'phone/**', '.github/workflows/ios.yml']
+    paths: ['ios/**', 'phone/**', 'tests/phone/**', '.github/workflows/ios.yml']
   workflow_dispatch:
 
 permissions:
@@ -15,15 +17,58 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  simulator:
-    runs-on: macos-latest
-    timeout-minutes: 40
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Tools
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Dates, frost, soil and widget logic
+        run: node --test tests/phone/engine.test.mjs
+      - name: Every screen, by touch
         run: |
-          sw_vers
-          xcodebuild -version
-          xcrun simctl list devices available | grep -i iphone | head -20
-          xcrun simctl list runtimes
-          which xcodegen || true
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          node tests/phone/ui.mjs shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: page-screens, path: shots, retention-days: 14 }
+
+  app:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        phone: [iPhone 17, iPhone 16e]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for a real iPhone, unsigned
+        if: matrix.phone == 'iPhone 17'
+        run: |
+          set -o pipefail
+          xcodebuild build -project ios/PiedmontPlanner.xcodeproj -scheme PiedmontPlanner -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/device CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tail -60
+          du -sh build/device/Build/Products/Release-iphoneos/PiedmontPlanner.app
+          find build/device/Build/Products/Release-iphoneos/PiedmontPlanner.app -maxdepth 3 | head -50
+      - name: Test on ${{ matrix.phone }}
+        run: |
+          set -o pipefail
+          xcodebuild test -project ios/PiedmontPlanner.xcodeproj -scheme PiedmontPlanner -destination "platform=iOS Simulator,name=${{ matrix.phone }}" -derivedDataPath build/sim -resultBundlePath build/result.xcresult 2>&1 | grep -E "error:|warning: .*(ios|App|Shared|Widget)/|Test Case|Executed|LIVE FORECAST|\*\* |failed|Testing failed" | tail -120
+      - name: Collect the screenshots
+        if: always()
+        run: |
+          mkdir -p shots raw
+          xcrun xcresulttool export attachments --path build/result.xcresult --output-path raw || true
+          python3 - <<'PY'
+          import json, os, re, shutil
+          if os.path.exists('raw/manifest.json'):
+              for t in json.load(open('raw/manifest.json')):
+                  for a in t['attachments']:
+                      n = re.sub(r'_\d+_[0-9A-F-]{36}', '', a['suggestedHumanReadableName'])
+                      shutil.copy('raw/' + a['exportedFileName'], 'shots/' + n)
+          print(len(os.listdir('shots')), sorted(os.listdir('shots')))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "app-screens-${{ matrix.phone }}", path: shots, retention-days: 14 }

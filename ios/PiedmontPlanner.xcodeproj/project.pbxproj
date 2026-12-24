@@ -1,0 +1,664 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		4AB93AC0B9E8F7D73E40E308 /* Widget in Embed */ = {
+			isa = PBXBuildFile;
+			fileRef = 62E767753C43BA9FE3F97515 /* PlannerWidget.appex */;
+			settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); };
+		};
+		7EC6E0B53331E7FF9E88F416 /* phone in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = 5F246BA56F1F3B340D104245 /* phone */;
+		};
+		ADF2151E5D2AEBAA845D152C /* phone in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = 5F246BA56F1F3B340D104245 /* phone */;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		126619CAF50B309C8044916C /* PiedmontPlanner */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E30CE57AADC01CB254411F1E /* PiedmontPlanner */;
+			proxyType = 1;
+			remoteGlobalIDString = C31228F300BC3E5C0DCB82CC;
+			remoteInfo = PiedmontPlanner;
+		};
+		7E56AF2326E32ECB127B9CE1 /* PlannerWidget */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E30CE57AADC01CB254411F1E /* PiedmontPlanner */;
+			proxyType = 1;
+			remoteGlobalIDString = 17EB3B4B1A0CC3734445B2BC;
+			remoteInfo = PlannerWidget;
+		};
+		91E17E4FC7C490BF5F6DE80D /* PiedmontPlanner */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E30CE57AADC01CB254411F1E /* PiedmontPlanner */;
+			proxyType = 1;
+			remoteGlobalIDString = C31228F300BC3E5C0DCB82CC;
+			remoteInfo = PiedmontPlanner;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		5CC0AB4300EE3195CA5106DF /* App */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			name = "Embed Widget";
+			files = (
+				4AB93AC0B9E8F7D73E40E308 /* Widget in Embed */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0600C3D620C547BD50AEA4CA /* Widget-Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "Widget-Info.plist";
+			sourceTree = "<group>";
+		};
+		0DB0B76C221573C01466BEB9 /* App-Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "App-Info.plist";
+			sourceTree = "<group>";
+		};
+		235958BBEB594D1F5DD53904 /* Release.xcconfig */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xcconfig;
+			path = "Release.xcconfig";
+			sourceTree = "<group>";
+		};
+		37462363E73E86083BEDAC98 /* Debug.xcconfig */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xcconfig;
+			path = "Debug.xcconfig";
+			sourceTree = "<group>";
+		};
+		3E8E11865A9BFA230CDD5A26 /* Planner.entitlements */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = "Planner.entitlements";
+			sourceTree = "<group>";
+		};
+		5F246BA56F1F3B340D104245 /* phone */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder;
+			name = phone;
+			path = ../phone;
+			sourceTree = "<group>";
+		};
+		62E767753C43BA9FE3F97515 /* PlannerWidget.appex */ = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = PlannerWidget.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		75BE9B77FCDF68651B195660 /* PiedmontPlannerTests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = PiedmontPlannerTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		807F813864B6F104D6E7BC3F /* PiedmontPlanner.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = PiedmontPlanner.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		AF7D4D532F21A4B4D0A77601 /* PiedmontPlannerUITests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = PiedmontPlannerUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		CBDCB771B8547655E3AB13CF /* Shared.xcconfig */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xcconfig;
+			path = "Shared.xcconfig";
+			sourceTree = "<group>";
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		1E35423FD9B7BA428F2BC214 /* Tests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		2500B06ADB3E08E0B95A7BB3 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		9F57C5462F7778285B67D9C3 /* Widget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Widget;
+			sourceTree = "<group>";
+		};
+		AFA3B3C4873478FA0D0095C0 /* UITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		D3CF9C94FB5115197CC60000 /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		1721F7574E8321B99787A4A2 /* Tests */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1BCEE0F7FA3A593F7A8380EE /* Widget */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EE6980C6D5503A4B72307077 /* App */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FB0DF5196059FAD7934C75ED /* UITests */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2F3A6B1E78F896718625FF06 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				807F813864B6F104D6E7BC3F /* PiedmontPlanner.app */,
+				62E767753C43BA9FE3F97515 /* PlannerWidget.appex */,
+				75BE9B77FCDF68651B195660 /* PiedmontPlannerTests.xctest */,
+				AF7D4D532F21A4B4D0A77601 /* PiedmontPlannerUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BD13AA3ACFF3D0C2ED6E4720 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				CBDCB771B8547655E3AB13CF /* Shared.xcconfig */,
+				37462363E73E86083BEDAC98 /* Debug.xcconfig */,
+				235958BBEB594D1F5DD53904 /* Release.xcconfig */,
+				0DB0B76C221573C01466BEB9 /* App-Info.plist */,
+				0600C3D620C547BD50AEA4CA /* Widget-Info.plist */,
+				3E8E11865A9BFA230CDD5A26 /* Planner.entitlements */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		CB9F715B20FF2E32E6BC4BDC /* Main */ = {
+			isa = PBXGroup;
+			children = (
+				5F246BA56F1F3B340D104245 /* phone */,
+				D3CF9C94FB5115197CC60000 /* App */,
+				2500B06ADB3E08E0B95A7BB3 /* Shared */,
+				9F57C5462F7778285B67D9C3 /* Widget */,
+				1E35423FD9B7BA428F2BC214 /* Tests */,
+				AFA3B3C4873478FA0D0095C0 /* UITests */,
+				BD13AA3ACFF3D0C2ED6E4720 /* Config */,
+				2F3A6B1E78F896718625FF06 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		17EB3B4B1A0CC3734445B2BC /* PlannerWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2254D6284B4F8A498AD74ABC /* PlannerWidget */;
+			buildPhases = (
+				BE482975BC2E6C772750964A /* Widget */,
+				1BCEE0F7FA3A593F7A8380EE /* Widget */,
+				5BB9768920D8C1BAB5C7CEB1 /* Widget */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				9F57C5462F7778285B67D9C3 /* Widget */,
+				2500B06ADB3E08E0B95A7BB3 /* Shared */,
+			);
+			name = PlannerWidget;
+			productName = PlannerWidget;
+			productReference = 62E767753C43BA9FE3F97515 /* PlannerWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		5119CF753D9A973E1CE9F772 /* PiedmontPlannerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D2675A5674EC2985B0C2E17E /* PiedmontPlannerTests */;
+			buildPhases = (
+				52670A73A2ABD6CB424E3AC1 /* Tests */,
+				1721F7574E8321B99787A4A2 /* Tests */,
+				01B6DD9AC77A540C2265BB22 /* Tests */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C560060586282EF94AC4FD2E /* PiedmontPlanner */,
+			);
+			fileSystemSynchronizedGroups = (
+				1E35423FD9B7BA428F2BC214 /* Tests */,
+			);
+			name = PiedmontPlannerTests;
+			productName = PiedmontPlannerTests;
+			productReference = 75BE9B77FCDF68651B195660 /* PiedmontPlannerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		8EC9635A047753BAA07A61C5 /* PiedmontPlannerUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FEAC964A38C35C701E36F0C8 /* PiedmontPlannerUITests */;
+			buildPhases = (
+				E2E6C2F1BF6887A6E74456FD /* UITests */,
+				FB0DF5196059FAD7934C75ED /* UITests */,
+				86BD8711DC8E5C7690A308CD /* UITests */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				542CF102F1088DAF4C8518F8 /* PiedmontPlanner */,
+			);
+			fileSystemSynchronizedGroups = (
+				AFA3B3C4873478FA0D0095C0 /* UITests */,
+			);
+			name = PiedmontPlannerUITests;
+			productName = PiedmontPlannerUITests;
+			productReference = AF7D4D532F21A4B4D0A77601 /* PiedmontPlannerUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		C31228F300BC3E5C0DCB82CC /* PiedmontPlanner */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EE0820DA6654B777684FFB2B /* PiedmontPlanner */;
+			buildPhases = (
+				5FE94CA6B290DE7BFC141385 /* App */,
+				EE6980C6D5503A4B72307077 /* App */,
+				068F9921C6478020FC0D66D9 /* App */,
+				5CC0AB4300EE3195CA5106DF /* App */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C7463C5E02ECAE0FE4224BFF /* PlannerWidget */,
+			);
+			fileSystemSynchronizedGroups = (
+				D3CF9C94FB5115197CC60000 /* App */,
+				2500B06ADB3E08E0B95A7BB3 /* Shared */,
+			);
+			name = PiedmontPlanner;
+			productName = PiedmontPlanner;
+			productReference = 807F813864B6F104D6E7BC3F /* PiedmontPlanner.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		E30CE57AADC01CB254411F1E /* PiedmontPlanner */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					C31228F300BC3E5C0DCB82CC = {
+						CreatedOnToolsVersion = 26.0;
+					};
+					17EB3B4B1A0CC3734445B2BC = {
+						CreatedOnToolsVersion = 26.0;
+					};
+					5119CF753D9A973E1CE9F772 = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = C31228F300BC3E5C0DCB82CC;
+					};
+					8EC9635A047753BAA07A61C5 = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = C31228F300BC3E5C0DCB82CC;
+					};
+				};
+			};
+			buildConfigurationList = 8CB014CF6CC51EFAF0098F2A /* project */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = CB9F715B20FF2E32E6BC4BDC;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 2F3A6B1E78F896718625FF06 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C31228F300BC3E5C0DCB82CC /* PiedmontPlanner */,
+				17EB3B4B1A0CC3734445B2BC /* PlannerWidget */,
+				5119CF753D9A973E1CE9F772 /* PiedmontPlannerTests */,
+				8EC9635A047753BAA07A61C5 /* PiedmontPlannerUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		01B6DD9AC77A540C2265BB22 /* Tests */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		068F9921C6478020FC0D66D9 /* App */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7EC6E0B53331E7FF9E88F416 /* phone in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5BB9768920D8C1BAB5C7CEB1 /* Widget */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ADF2151E5D2AEBAA845D152C /* phone in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		86BD8711DC8E5C7690A308CD /* UITests */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		52670A73A2ABD6CB424E3AC1 /* Tests */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5FE94CA6B290DE7BFC141385 /* App */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE482975BC2E6C772750964A /* Widget */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E2E6C2F1BF6887A6E74456FD /* UITests */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		542CF102F1088DAF4C8518F8 /* PiedmontPlanner */ = {
+			isa = PBXTargetDependency;
+			target = C31228F300BC3E5C0DCB82CC /* PiedmontPlanner */;
+			targetProxy = 126619CAF50B309C8044916C /* PiedmontPlanner */;
+		};
+		C560060586282EF94AC4FD2E /* PiedmontPlanner */ = {
+			isa = PBXTargetDependency;
+			target = C31228F300BC3E5C0DCB82CC /* PiedmontPlanner */;
+			targetProxy = 91E17E4FC7C490BF5F6DE80D /* PiedmontPlanner */;
+		};
+		C7463C5E02ECAE0FE4224BFF /* PlannerWidget */ = {
+			isa = PBXTargetDependency;
+			target = 17EB3B4B1A0CC3734445B2BC /* PlannerWidget */;
+			targetProxy = 7E56AF2326E32ECB127B9CE1 /* PlannerWidget */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		038E7D22F8EB7FB1A6FE0304 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "AccentColor";
+				CODE_SIGN_ENTITLEMENTS = "Config/Planner.entitlements";
+				CODE_SIGN_STYLE = "Automatic";
+				ENABLE_PREVIEWS = "YES";
+				GENERATE_INFOPLIST_FILE = "YES";
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = "NO";
+			};
+			name = Release;
+		};
+		1111C37EEA4B87C075400680 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 37462363E73E86083BEDAC98 /* Debug.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = "NO";
+				CLANG_ENABLE_MODULES = "YES";
+				DEBUG_INFORMATION_FORMAT = "dwarf";
+				ENABLE_STRICT_OBJC_MSGSEND = "YES";
+				ENABLE_TESTABILITY = "YES";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				GCC_NO_COMMON_BLOCKS = "YES";
+				GCC_OPTIMIZATION_LEVEL = "0";
+				LOCALIZATION_PREFERS_STRING_CATALOGS = "YES";
+				ONLY_ACTIVE_ARCH = "YES";
+				SDKROOT = "iphoneos";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = "NO";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		1C7EB7F42CC1D9C7260B18F8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = "Automatic";
+				GENERATE_INFOPLIST_FILE = "YES";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = "NO";
+				TEST_TARGET_NAME = "PiedmontPlanner";
+			};
+			name = Release;
+		};
+		2CB43CBD5F7F427DF6A9929E /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 235958BBEB594D1F5DD53904 /* Release.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = "NO";
+				CLANG_ENABLE_MODULES = "YES";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = "NO";
+				ENABLE_STRICT_OBJC_MSGSEND = "YES";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				GCC_NO_COMMON_BLOCKS = "YES";
+				LOCALIZATION_PREFERS_STRING_CATALOGS = "YES";
+				SDKROOT = "iphoneos";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = "NO";
+				SWIFT_COMPILATION_MODE = "wholemodule";
+				VALIDATE_PRODUCT = "YES";
+			};
+			name = Release;
+		};
+		2F7AD643E986A5200E430E68 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = "Automatic";
+				GENERATE_INFOPLIST_FILE = "YES";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = "NO";
+				TEST_TARGET_NAME = "PiedmontPlanner";
+			};
+			name = Debug;
+		};
+		3406987CD243B6E128FA6AC0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = "YES";
+				CODE_SIGN_ENTITLEMENTS = "Config/Planner.entitlements";
+				CODE_SIGN_STYLE = "Automatic";
+				GENERATE_INFOPLIST_FILE = "YES";
+				INFOPLIST_FILE = "Config/Widget-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = "YES";
+				SWIFT_EMIT_LOC_STRINGS = "NO";
+			};
+			name = Release;
+		};
+		5F61E9089FEF85500C357E71 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "AccentColor";
+				CODE_SIGN_ENTITLEMENTS = "Config/Planner.entitlements";
+				CODE_SIGN_STYLE = "Automatic";
+				ENABLE_PREVIEWS = "YES";
+				GENERATE_INFOPLIST_FILE = "YES";
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = "NO";
+			};
+			name = Debug;
+		};
+		887B8A55DA74CFABA7563CEA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = "YES";
+				CODE_SIGN_ENTITLEMENTS = "Config/Planner.entitlements";
+				CODE_SIGN_STYLE = "Automatic";
+				GENERATE_INFOPLIST_FILE = "YES";
+				INFOPLIST_FILE = "Config/Widget-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = "YES";
+				SWIFT_EMIT_LOC_STRINGS = "NO";
+			};
+			name = Debug;
+		};
+		CD245103791CA437D9BE707C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = "Automatic";
+				GENERATE_INFOPLIST_FILE = "YES";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = "NO";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PiedmontPlanner.app/PiedmontPlanner";
+			};
+			name = Debug;
+		};
+		ED91B25CC74B8467CC89ECAF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = "Automatic";
+				GENERATE_INFOPLIST_FILE = "YES";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = "NO";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PiedmontPlanner.app/PiedmontPlanner";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2254D6284B4F8A498AD74ABC /* PlannerWidget */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				887B8A55DA74CFABA7563CEA /* Debug */,
+				3406987CD243B6E128FA6AC0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8CB014CF6CC51EFAF0098F2A /* project */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1111C37EEA4B87C075400680 /* Debug */,
+				2CB43CBD5F7F427DF6A9929E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D2675A5674EC2985B0C2E17E /* PiedmontPlannerTests */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CD245103791CA437D9BE707C /* Debug */,
+				ED91B25CC74B8467CC89ECAF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EE0820DA6654B777684FFB2B /* PiedmontPlanner */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5F61E9089FEF85500C357E71 /* Debug */,
+				038E7D22F8EB7FB1A6FE0304 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FEAC964A38C35C701E36F0C8 /* PiedmontPlannerUITests */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2F7AD643E986A5200E430E68 /* Debug */,
+				1C7EB7F42CC1D9C7260B18F8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = E30CE57AADC01CB254411F1E /* PiedmontPlanner */;
+}

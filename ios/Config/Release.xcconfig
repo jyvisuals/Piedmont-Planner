@@ -1,0 +1,3 @@
+#include "Shared.xcconfig"
+APP_ID = com.jyvisuals.piedmontplanner
+APP_NAME = Planner
