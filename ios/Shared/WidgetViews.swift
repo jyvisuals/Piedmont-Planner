@@ -56,6 +56,7 @@ struct TodayView: View {
 struct NextView: View {
     var facts: Facts
     var plain = false
+    private var cover: Bool { facts.jobs.first?.text == "Cover the beds" }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -66,14 +67,14 @@ struct NextView: View {
             if let job = facts.jobs.first {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(job.text).font(.system(size: 28, weight: .black)).fontWidth(.compressed).lineSpacing(-4).lineLimit(3).minimumScaleFactor(0.6)
-                    if !job.note.isEmpty { Text(job.note).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.8) }
+                    if !job.note.isEmpty, !cover { Text(job.note).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.8) }
                 }
                 .padding(.leading, 14).padding(.trailing, 8)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .background(plain ? Color.clear : Color(hex: job.color))
                 line
             }
-            Text(facts.jobs.first?.text == "Cover the beds" ? facts.more : facts.frost).font(.system(size: 13, weight: .bold)).lineLimit(2).minimumScaleFactor(0.75)
+            Text(cover ? "\(facts.jobs[0].note). \(facts.more)" : facts.frost).font(.system(size: 13, weight: .bold)).lineLimit(2).minimumScaleFactor(0.75)
                 .padding(.leading, 14).padding(.trailing, 8).padding(.top, 5).padding(.bottom, 9).frame(maxWidth: .infinity, alignment: .leading)
                 .foregroundStyle(plain ? Color.primary : facts.level == 3 ? .white : .ink)
                 .background(plain ? Color.clear : Color.frost(facts.level))

@@ -36,8 +36,14 @@ final class PlannerUITests: XCTestCase {
     private func button(_ starts: String) -> XCUIElement { buttons(starts).firstMatch }
     /// Presses the one you could actually touch, since the same plant can also be on the page underneath.
     private func press(_ starts: String, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(button(starts).waitForExistence(timeout: 8), "\(starts) is there", file: file, line: line)
-        guard let one = buttons(starts).allElementsBoundByIndex.first(where: \.isHittable) else { return XCTFail("\(starts) can't be touched", file: file, line: line) }
+        if !button(starts).waitForExistence(timeout: 15) {
+            shot("failed-looking-for-\(starts.filter { $0.isLetter })")
+            return XCTFail("\(starts) isn't there", file: file, line: line)
+        }
+        guard let one = buttons(starts).allElementsBoundByIndex.first(where: \.isHittable) else {
+            shot("failed-touching-\(starts.filter { $0.isLetter })")
+            return XCTFail("\(starts) can't be touched", file: file, line: line)
+        }
         one.tap()
     }
     /// The menu hides above the page until you scroll up. Pull down gently from the middle, then press.

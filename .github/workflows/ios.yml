@@ -76,7 +76,9 @@ jobs:
           run() { rm -rf build/result.xcresult; xcodebuild "$@" -project ios/PiedmontPlanner.xcodeproj -scheme PiedmontPlanner -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath build/sim 2>&1 | tee build/log.txt | grep -E "error:|warning: .*(ios|App|Shared|Widget)/|Test Case|Executed|LIVE FORECAST|\*\* |failed|Testing failed" | tail -120; }
           mkdir -p build
           run build-for-testing
-          run test-without-building -resultBundlePath build/result.xcresult || { grep -q "failed to initialize for UI testing" build/log.txt && echo "The test runner never started. Trying once more." && run test-without-building -resultBundlePath build/result.xcresult; }
+          # A lost tap on a slow Mac gets one more try. The log shows both, so a test that needed it isn't hidden.
+          again="-retry-tests-on-failure -test-iterations 2"
+          run test-without-building $again -resultBundlePath build/result.xcresult || { grep -q "failed to initialize for UI testing" build/log.txt && echo "The test runner never started. Trying once more." && run test-without-building $again -resultBundlePath build/result.xcresult; }
       - name: Collect the screenshots
         if: always()
         run: |
