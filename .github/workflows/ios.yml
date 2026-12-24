@@ -36,16 +36,31 @@ jobs:
         with: { name: page-screens, path: shots, retention-days: 14 }
 
   app:
-    runs-on: macos-latest
-    timeout-minutes: 60
+    # Two kinds of Mac, because GitHub sometimes runs out of one of them.
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        phone: [iPhone 17, iPhone 16e]
+        include:
+          - { mac: macos-26, phone: iPhone 17 }
+          - { mac: macos-15-intel, phone: iPhone 16e }
     steps:
       - uses: actions/checkout@v4
+      - name: Pick Xcode and a simulator
+        run: |
+          v=$(xcodebuild -version | awk 'NR==1{print int($2)}')
+          if [ "$v" -lt 26 ]; then sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; fi
+          xcodebuild -version
+          xcrun simctl list devices available | grep -E "^--|iPhone" | tail -30
+          id=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          found = [(r, d["name"], d["udid"]) for r, l in json.load(sys.stdin)["devices"].items() if "iOS" in r for d in l if "iPhone" in d["name"]]
+          want = [x for x in found if x[1] == sys.argv[1]] or found
+          r, n, u = max(want, key=lambda x: [int(p) for p in x[0].split("iOS-")[1].split("-")])
+          print("using", n, r, file=sys.stderr); print(u)' "${{ matrix.phone }}")
+          echo "SIM=$id" >> "$GITHUB_ENV"
       - name: Build for a real iPhone, unsigned
-        if: matrix.phone == 'iPhone 17'
         run: |
           set -o pipefail
           xcodebuild build -project ios/PiedmontPlanner.xcodeproj -scheme PiedmontPlanner -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/device CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tail -60
@@ -54,7 +69,7 @@ jobs:
       - name: Test on ${{ matrix.phone }}
         run: |
           set -o pipefail
-          xcodebuild test -project ios/PiedmontPlanner.xcodeproj -scheme PiedmontPlanner -destination "platform=iOS Simulator,name=${{ matrix.phone }}" -derivedDataPath build/sim -resultBundlePath build/result.xcresult 2>&1 | grep -E "error:|warning: .*(ios|App|Shared|Widget)/|Test Case|Executed|LIVE FORECAST|\*\* |failed|Testing failed" | tail -120
+          xcodebuild test -project ios/PiedmontPlanner.xcodeproj -scheme PiedmontPlanner -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath build/sim -resultBundlePath build/result.xcresult 2>&1 | grep -E "error:|warning: .*(ios|App|Shared|Widget)/|Test Case|Executed|LIVE FORECAST|\*\* |failed|Testing failed" | tail -120
       - name: Collect the screenshots
         if: always()
         run: |
