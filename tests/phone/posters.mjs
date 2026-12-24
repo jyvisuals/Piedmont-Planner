@@ -1,20 +1,8 @@
 // The start screen, by touch: pick, check seeds, do them one at a time, and what lands in the diary.
 //   node tests/phone/posters.mjs [folder for screenshots]
-import { open, ok, text, forecast, finish } from './harness.mjs';
+import { open, ok, text, forecast, sound, finish } from './harness.mjs';
 const today = o => open({ start: 'today', ...o }), at = t => +new Date(t), saved = (T, k) => T.ev(k => JSON.parse(localStorage.getItem(k)), k), id = (T, n) => T.ev(n => DATA.PL.findIndex(p => p.n === n), n);
 const pick = async (T, k, n) => { const s = `[data-a=pick][data-v="${k}|${await id(T, n)}"]`; await T.pg.locator(s).scrollIntoViewIfNeeded(); await T.tap(s); };
-/* nothing white, nothing too small to touch, nothing off the side */
-const sound = async (T, where) => {
-  const r = await T.ev(() => {
-    const o = { white: [], small: [], wide: [] }, seen = e => e.checkVisibility() && e.getClientRects().length, tag = e => `${e.tagName}.${e.className} ${(e.textContent || '').trim().slice(0, 24)}`;
-    for (const e of document.querySelectorAll('#app, #app *')) { if (!seen(e) || e.closest('svg')) continue; const c = getComputedStyle(e).backgroundColor.match(/[\d.]+/g).map(Number); if ((c[3] ?? 1) > .5 && Math.min(c[0], c[1], c[2]) > 232) o.white.push(tag(e)); }
-    for (const b of document.querySelectorAll('#main button, #sheet.on button')) { if (!seen(b)) continue; const r = b.getBoundingClientRect(); if (r.height < 47.5 || r.width < 47.5) o.small.push(`${tag(b)} ${Math.round(r.width)}x${Math.round(r.height)}`); }
-    for (const s of document.querySelectorAll('.ps .bg, .ps .fx9 b, .ps .wr button, .ps .go1')) if (seen(s) && s.scrollWidth > s.clientWidth + 1 && getComputedStyle(s).display !== 'inline') o.wide.push(`${tag(s)} spills`);
-    for (const s of document.querySelectorAll('.ps .sc, #main')) if (s.scrollWidth > s.clientWidth + 1) o.wide.push(tag(s)); return o;
-  });
-  ok(!r.white.length, `${where}: nothing white`, r.white.slice(0, 4)); ok(!r.small.length, `${where}: everything is big enough to touch`, r.small.slice(0, 4)); ok(!r.wide.length, `${where}: fits across`, r.wide);
-};
-
 { // look over what could go indoors, tap a few, go through them, and see when they go out
   const T = await today({ when: '2027-03-06T09:00:00', weather: forecast('2027-03-06T08:00', [40, 38, 36, 39, 41, 44, 45, 42]) }); ok((await text(T, '.hd1')).includes('March 6') && (await text(T, '.hd1')).includes('No freeze through'), 'opens on today and the weather', await text(T, '.hd1')); await T.shot('march'); await sound(T, 'pick');
   ok((await text(T, '#p-si')).includes('Sow indoors') && await T.pg.locator('#p-si [data-a=pick]').count() === 15, 'everything you can sow indoors is there');

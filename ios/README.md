@@ -6,7 +6,7 @@ The app shows the same planner as the web page in [`../phone`](../phone), from f
 
 You need a Mac with Xcode 26 or newer.
 
-1. Get this branch: `git clone -b iphone-app https://github.com/jyvisuals/Piedmont-Planner.git`
+1. Get this branch: `git clone -b posters https://github.com/jyvisuals/Piedmont-Planner.git`
 2. Open `ios/PiedmontPlanner.xcodeproj`.
 3. In Xcode, go to Settings, then Accounts, and sign in with your Apple Account.
 4. Click PiedmontPlanner at the top of the sidebar. Under Signing & Capabilities, pick your team for **PiedmontPlanner** and for **PlannerWidget**.
@@ -21,7 +21,7 @@ Running from Xcode installs "Planner Dev", which has its own name and its own di
 
 | Folder | What's in it |
 | --- | --- |
-| `../phone` | The planner: plants (`data.js`), logic (`engine.js`), screens (`app.js`, `style.css`). No build step. |
+| `../phone` | The planner: plants (`data.js`), dates and frost (`engine.js`), today's list (`today.js`), planting steps (`how.js`), pictures (`pics.js`), the start screen (`posters.js`) and the other screens (`app.js`). No build step. |
 | `App` | The iPhone app: shows the planner, saves the diary, fetches weather, sets alerts |
 | `Shared` | Used by the app and the widget: the saved file, the bridge to `engine.js`, the widget's drawing |
 | `Widget` | The Home Screen and Lock Screen widget |
@@ -33,5 +33,5 @@ New Swift files in these folders are picked up on their own. `python3 scripts/io
 ## Rules worth keeping
 
 - **Never reorder or remove a plant in `data.js`.** Diaries point at plants by position. Add new ones at the end.
-- **Dates and frost rules live in `engine.js` only.** The widget and alerts run that same file.
+- **Dates and frost rules live in `data.js` and `engine.js` only.** The start screen, the widget and the alerts all run those same files.
 - **Weather is [Open-Meteo](https://open-meteo.com/), free for non-commercial use.** If the app ever charges money, it needs their paid plan.

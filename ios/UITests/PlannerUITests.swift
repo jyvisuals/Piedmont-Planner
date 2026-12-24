@@ -52,21 +52,43 @@ final class PlannerUITests: XCTestCase {
 
     private func words(_ has: String) -> XCUIElement { web.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", has)).firstMatch }
 
+    /// The first job on a freezing night is to cover the beds. Pick it, do it, and it must still be done after quitting.
     func testAWeekInTheGarden() {
         app.launch()
-        XCTAssertTrue(words("Late December").waitForExistence(timeout: 20))
+        XCTAssertTrue(words("December 24").waitForExistence(timeout: 20))
         XCTAssertTrue(button("Cover the beds tonight").waitForExistence(timeout: 10), "the forecast reached the page")
+        sleep(3)
         shot("1-today")
+        press("Cover the beds. Tonight")
+        press("Next, 1 picked")
+        shot("1-do-it")
+        press("Did it")
+        press("Finish")
+        XCTAssertTrue(words("All done").waitForExistence(timeout: 5))
+        press("Close")
 
-        // Mark something done, then quit. It must still be done.
-        press("Done: Bulb onions")
+        // Then something to sow: check the seeds, read the steps, tick it.
+        web.swipeUp(velocity: .slow)
+        sleep(1)
+        press("Bulb onions")
+        shot("2-picked")
+        press("Next, 1 picked")
+        press("Got it")
+        shot("2-seeds")
+        press("Next, 1")
+        XCTAssertTrue(words("Fill a tray").waitForExistence(timeout: 5), "the planting steps")
+        shot("2-how-to-plant")
+        press("They’re in the tray")
+        XCTAssertTrue(words("Goes outside").waitForExistence(timeout: 5))
+        shot("2-done")
         sleep(1)
         app.terminate()
         app.launchEnvironment["PLANNER_RESET"] = nil
         app.launch()
-        XCTAssertTrue(words("Late December").waitForExistence(timeout: 20))
+        XCTAssertTrue(words("December 24").waitForExistence(timeout: 20))
         menu("Diary")
         XCTAssertTrue(words("Started bulb onions indoors").waitForExistence(timeout: 5), "the diary survives quitting")
+        XCTAssertTrue(words("Cover the beds").exists)
         shot("2-diary")
 
         // Write a note with the real keyboard.
@@ -86,20 +108,23 @@ final class PlannerUITests: XCTestCase {
 
     func testGettingAround() {
         app.launch()
-        XCTAssertTrue(words("Late December").waitForExistence(timeout: 20))
+        XCTAssertTrue(words("December 24").waitForExistence(timeout: 20))
         sleep(3)
         shot("5-menu-tucked-away")
         web.swipeUp()
-        XCTAssertFalse(button("Whole year").isHittable, "reading down keeps the menu away")
+        XCTAssertFalse(button("Two weeks").isHittable, "reading down keeps the menu away")
         web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).press(forDuration: 0.05, thenDragTo: web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)))
         sleep(1)
-        XCTAssertTrue(button("Whole year").isHittable, "scrolling up brings it back")
+        XCTAssertTrue(button("Two weeks").isHittable, "scrolling up brings it back")
         shot("5-menu-back")
+        press("Two weeks")
+        XCTAssertTrue(words("Late December").waitForExistence(timeout: 5))
+        sleep(1)
         web.swipeLeft()
         XCTAssertTrue(button("Back to now").waitForExistence(timeout: 5), "a swipe turns the page")
         shot("5-next-page")
         press("Back to now")
-        menu("Whole year")
+        menu("Year")
         sleep(1)
         shot("6-year")
         menu("Seeds")
@@ -122,9 +147,21 @@ final class PlannerUITests: XCTestCase {
         shot("10-kale")
     }
 
+    /// The biggest ordinary text size, set the way Settings does it.
+    func testLargeText() {
+        app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXXXL"]
+        app.launch()
+        XCTAssertTrue(words("December 24").waitForExistence(timeout: 20))
+        sleep(3)
+        shot("13-large-text")
+        press("Cover the beds. Tonight")
+        press("Next, 1 picked")
+        shot("13-large-text-do-it")
+    }
+
     func testFrostAlerts() {
         app.launch()
-        XCTAssertTrue(words("Late December").waitForExistence(timeout: 20))
+        XCTAssertTrue(words("December 24").waitForExistence(timeout: 20))
         press("Cover the beds tonight")
         press("Turn on frost alerts")
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]

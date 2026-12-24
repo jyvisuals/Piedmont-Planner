@@ -33,4 +33,15 @@ export async function open({ when = '2026-12-24T09:00:00', w = 390, h = 740, wea
   return T;
 }
 export const text = (T, s) => T.pg.textContent(s);
+/* nothing white, nothing too small to touch, nothing off the side */
+export const sound = async (T, where) => {
+  const r = await T.ev(() => {
+    const o = { white: [], small: [], wide: [] }, seen = e => e.checkVisibility() && e.getClientRects().length, tag = e => `${e.tagName}.${e.className} ${(e.textContent || '').trim().slice(0, 24)}`;
+    for (const e of document.querySelectorAll('#app, #app *')) { if (!seen(e) || e.closest('svg')) continue; const c = getComputedStyle(e).backgroundColor.match(/[\d.]+/g).map(Number); if ((c[3] ?? 1) > .5 && Math.min(c[0], c[1], c[2]) > 232) o.white.push(tag(e)); }
+    for (const b of document.querySelectorAll('#main button, #sheet.on button, #sheet.on a, #sheet.on summary')) { if (!seen(b)) continue; const r = b.getBoundingClientRect(); if (r.height < 47.5 || r.width < 47.5) o.small.push(`${tag(b)} ${Math.round(r.width)}x${Math.round(r.height)}`); }
+    for (const s of document.querySelectorAll('.ps .bg, .ps .fx9 b, .ps .wr button, .ps .go1, .pg .top b, .pg .top span, .it .nm, .acts button, .key button')) if (seen(s) && s.scrollWidth > s.clientWidth + 1 && getComputedStyle(s).display !== 'inline') o.wide.push(`${tag(s)} spills`);
+    for (const s of document.querySelectorAll('.ps .sc, #main, .pg:not(:empty), .rows, #sheet.on .scroll, #book')) if (s.scrollWidth > s.clientWidth + 1) o.wide.push(tag(s)); return o;
+  });
+  ok(!r.white.length, `${where}: nothing white`, r.white.slice(0, 4)); ok(!r.small.length, `${where}: everything is big enough to touch`, r.small.slice(0, 4)); ok(!r.wide.length, `${where}: fits across`, r.wide);
+};
 export async function finish() { ok(!errs.length, 'no errors in the console', errs); await browser.close(); server.close(); console.log(`${checks - fails.length} of ${checks} checks passed`); process.exit(fails.length ? 1 : 0); }

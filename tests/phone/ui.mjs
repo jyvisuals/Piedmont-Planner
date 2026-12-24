@@ -1,7 +1,7 @@
 // The two-week pages, the year, plant pages, frost, the diary and backups, by touch.
 //   node tests/phone/ui.mjs [folder for screenshots]
 import { createRequire } from 'node:module';
-import { open, ok, text, forecast, iso, Planner, finish } from './harness.mjs';
+import { open, ok, text, forecast, iso, sound, Planner, finish } from './harness.mjs';
 
 { // today, frost and soil, marking things done
   const T = await open(); ok(await T.at() === 'Late December', 'opens on today', await T.at()); await T.shot('today');
@@ -58,5 +58,11 @@ import { open, ok, text, forecast, iso, Planner, finish } from './harness.mjs';
   await T.ev(t => window.plannerApp.restore(t), JSON.stringify({ app: 'Piedmont Planner', data: { 'pp-log': [{ k: 'own2', t: 'Restored', s: 2026 * 24 + 23, at: 2 }, { k: 'h|999', t: 'bad', s: 1, at: 1 }, null, 5], 'pp-seed': { 0: 'buy', 900: 'buy', 1: 'lies' }, 'pp-grown': [], 'pp-soil': 'no' } })); ok((await text(T, '#v')).includes('Restored') && (await text(T, '#bk')).includes('1 thing '), 'a messy copy keeps only what makes sense', await text(T, '#bk')); await T.done();
 }
 for (const [w, h] of [[360, 600], [430, 860]]) { const T = await open({ w, h }); await T.shot(w + '-page'); await T.touch([[150, 300], [150, 520]]); await T.shot(w + '-menu'); await T.tap('[data-view=year]'); await T.shot(w + '-year'); await T.touch([[150, 300], [150, 520]]); await T.tap('#look'); await T.pg.keyboard.type('pe'); await T.shot(w + '-find'); await T.pg.setViewportSize({ width: w, height: 360 }); await T.shot(w + '-keyboard'); const b = await T.pg.locator('#q').boundingBox(); ok(b && b.y + b.height <= 361, 'the search box stays above the keyboard', b); await T.done(); }
+/* every older screen, at the usual text size and at a large one */
+for (const [w, h, big] of [[390, 740], [375, 640, 21], [360, 640, 24]]) {
+  const T = await open({ when: '2027-04-17T09:00:00', w, h, big, weather: forecast('2027-04-17T08:00', [50, 48, 51, 34, 55, 50, 50, 50]), saved: { 'pp-log': [{ k: 'own1', t: 'Fixed the gate', s: 2027 * 24 + 7, at: 5 }], 'pp-seed': { 3: 'buy' } } }), n = `${w}${big ? ' with big text' : ''}`;
+  await T.menu(); await sound(T, n + ' two weeks'); await T.shot(`sound-${w}-page`); await T.tap(await T.page('[data-wx]')); await T.wait(350); await sound(T, n + ' frost'); await T.shot(`sound-${w}-frost`); await T.close();
+  for (const v of ['year', 'seeds', 'diary']) { await T.ev(v => window.plannerApp.show(v), v); await T.menu(); await sound(T, `${n} ${v}`); await T.shot(`sound-${w}-${v}`); if (v === 'year') { await T.plant('Kale'); await T.wait(350); await sound(T, n + ' a plant'); await T.shot(`sound-${w}-plant`); await T.close(); } } await T.done();
+}
 { const T = await open({ first: true, start: 'today' }); ok(await T.out(), 'the first time, the menu shows itself'); await T.shot('first-time'); await T.wait(2300); ok(!(await T.out()), 'and then tucks away'); await T.reload(); await T.wait(300); ok(!(await T.out()), 'only once'); await T.done(); }
 await finish();

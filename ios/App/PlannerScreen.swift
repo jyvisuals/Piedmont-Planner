@@ -60,13 +60,16 @@ final class PlannerController: UIViewController {
 
     /// What the page needs to know before it draws.
     private var setup: String {
-        var lines = ["window.__plannerSaved=\(keeper.saved.script)", "window.__plannerAlerts=\(alertsOn)"]
+        var lines = ["window.__plannerSaved=\(keeper.saved.script)", "window.__plannerAlerts=\(alertsOn)", "window.__plannerText=\(textSize)"]
         if let weather = keeper.saved.weather, Saved.isJSON(weather) { lines.append("window.__plannerWeather=\(Saved.safe(weather))") }
         #if DEBUG
         if ProcessInfo.processInfo.environment["PLANNER_NOW"] != nil { lines.append("window.__plannerNow=\(Clock.now.timeIntervalSince1970 * 1000)") }
         #endif
         return lines.joined(separator: ";")
     }
+
+    /// The text size picked in Settings, as a multiple of the usual one.
+    private var textSize: Double { Double(UIFontMetrics(forTextStyle: .body).scaledValue(for: 100, compatibleWith: traitCollection)) / 100 }
 
     override func loadView() {
         let settings = WKWebViewConfiguration()
@@ -76,7 +79,7 @@ final class PlannerController: UIViewController {
         web.navigationDelegate = self
         web.uiDelegate = self
         web.isOpaque = false
-        web.backgroundColor = .white
+        web.backgroundColor = UIColor(red: 1, green: 216 / 255, blue: 77 / 255, alpha: 1)
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.scrollView.isScrollEnabled = false
         web.allowsLinkPreview = false
@@ -88,6 +91,9 @@ final class PlannerController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (screen: PlannerController, _: UITraitCollection) in
+            screen.call("window.plannerApp?.text(size)", ["size": screen.textSize])
+        }
         Task {
             alertsOn = await keeper.alertsAreOn()
             web.load(URLRequest(url: PageFiles.start))
