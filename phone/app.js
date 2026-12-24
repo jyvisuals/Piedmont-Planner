@@ -282,7 +282,6 @@ function diaryView() {
   $('#out').onclick = saveCopy; $('#in').onclick = () => bringBack();
 }
 /* ---- backup: one small text file with the diary, seeds, plants in the ground and soil reading ---- */
-const KEYS = ['pp-log', 'pp-seed', 'pp-grown', 'pp-soil', 'pp-flowers'];
 const copyText = () => JSON.stringify({ app: 'Piedmont Planner', made: iso(clock()), plants: PL.length, data: { 'pp-log': log, 'pp-seed': seed, 'pp-grown': grown, 'pp-soil': dirt, 'pp-flowers': flowers } });
 async function saveCopy() {
   const t = copyText(), name = `Piedmont Planner ${iso(clock())}.json`;
@@ -291,9 +290,11 @@ async function saveCopy() {
   try { await navigator.clipboard.writeText(t); say3('Copied. Paste it somewhere safe, like a note to yourself.'); } catch { B.innerHTML = `<p class="say" style="font-size:17px">Copy all of this and keep it somewhere safe.</p><textarea readonly rows="5" aria-label="Your garden data" class="tx">${esc(t)}</textarea>`; $('textarea', B).select(); }
 }
 function bringBack(given) {
-  if (phone && given === undefined) return tell({ do: 'pick' });
   const B = $('#bk'); if (!B) return;
-  if (given === undefined) { B.innerHTML = '<p class="say" style="font-size:17px">Paste your copy here. It replaces what’s in the app now.</p><textarea rows="5" aria-label="Paste your copy" class="tx" id="paste"></textarea><button class="wide" id="use">Use this copy</button>'; $('#use').onclick = () => bringBack($('#paste').value); $('#use').scrollIntoView({ block: 'end' }); return; }
+  if (given === undefined) {
+    B.innerHTML = `<p class="say" style="font-size:17px">${phone ? 'Pick the file, or paste your copy here.' : 'Paste your copy here.'} It replaces what’s in the app now.</p>${phone ? '<div class="acts" style="padding-bottom:12px"><button id="pick">Pick a file</button></div>' : ''}<textarea rows="4" aria-label="Paste your copy" class="tx" id="paste"></textarea><button class="wide" id="use">Use this copy</button>`;
+    $('#use').onclick = () => bringBack($('#paste').value); if (phone) $('#pick').onclick = () => tell({ do: 'pick' }); $('#use').scrollIntoView({ block: 'end' }); return;
+  }
   const no = x => { let p = $('.no', B); if (!p) { p = document.createElement('p'); p.className = 'say no'; B.append(p); } p.textContent = x; };
   let j; try { j = JSON.parse(given); } catch { return no('That isn’t a Piedmont Planner copy. Nothing changed.'); }
   const d = j && j.app === 'Piedmont Planner' && j.data; if (!d || !Array.isArray(d['pp-log'])) return no('That isn’t a Piedmont Planner copy. Nothing changed.');
