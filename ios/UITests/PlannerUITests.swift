@@ -42,11 +42,13 @@ final class PlannerUITests: XCTestCase {
     }
     /// The menu hides above the page until you scroll up. Pull down gently from the middle, then press.
     private func menu(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
-        for _ in 0..<3 where !(button(name).waitForExistence(timeout: 5) && button(name).isHittable) {
+        // Tucked away it can sit right under the clock, where iOS says it can be touched. It can't.
+        let out = { self.button(name).isHittable && self.button(name).frame.midY > 62 }
+        for _ in 0..<3 where !(button(name).waitForExistence(timeout: 5) && out()) {
             web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).press(forDuration: 0.05, thenDragTo: web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)))
             sleep(1)
         }
-        XCTAssertTrue(button(name).isHittable, "\(name) in the menu", file: file, line: line)
+        XCTAssertTrue(out(), "\(name) in the menu", file: file, line: line)
         button(name).tap()
     }
 

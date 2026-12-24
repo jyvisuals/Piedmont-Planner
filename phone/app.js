@@ -40,7 +40,7 @@ const posters = Posters(v, T, {
   seed: i => seed[i], setSeed: (i, x) => { if (x) seed[i] = x; else delete seed[i]; save(); }, write: e => { log.push(e); save(); }, erase: e => { log = log.filter(l => l !== e); save(); },
   anytime: () => anytime().filter(planted).map(say).join(', ').replace(/, ([^,]*)$/, ' and $1'), plant: i => plant(i), frost: () => wxSheet(NOW), view: n => { view = n; draw(); }, top: () => hideMenu(),
   copied: async t => { try { await navigator.clipboard.writeText(t); return true; } catch { return false; } }, buyName: p => buyName(p),
-  step: s => { barBox.hidden = s !== 'home' && s !== 'order'; topColor(s !== 'home' ? s === 'ahead' ? '#D9D5E3' : '#FFD84D' : ['#FFD84D', '#FFD84D', '#9CC4FF', '#1B3FA8'][T.weather().level]); sizeUp(); slide(tuck); }
+  step: s => { barBox.hidden = s !== 'home' && s !== 'order'; topColor(s !== 'home' ? s === 'ahead' ? '#D9D5E3' : '#FFD84D' : ['#FFD84D', '#FFD84D', '#9CC4FF', '#FFD84D'][T.weather().level]); sizeUp(); slide(tuck); }
 });
 /* the row of pictures in the menu jumps to a kind of job */
 const jump = $('#jump');
@@ -310,7 +310,7 @@ function draw() { v.innerHTML = ''; bar(); sizeUp(); off = tuck; VIEWS[view](); 
 draw(); peek();
 
 /* ---- weather: from the iPhone app, or straight from Open-Meteo, or from a copy saved for this page ---- */
-function setWeather(x) { if (!x || !Array.isArray(x.days) || !Number.isFinite(x.at) || x.at <= (wx?.at || 0)) return; wx = x; if (!phone) box.set('pp-wx', x); if (sheet.classList.contains('on')) { if (sheet.dataset.n === 'Frost and soil') wxSheet(NOW); return; } if (view === 'page') drawPage(NOW - FIRST, 1); else if (view === 'today') posters.draw(); }
+function setWeather(x) { if (!x || !Array.isArray(x.days) || !Number.isFinite(x.at) || x.at <= (wx?.at || 0)) return; wx = x; if (!phone) box.set('pp-wx', x); if (sheet.classList.contains('on')) { if (sheet.dataset.n === 'Frost and soil') wxSheet(NOW); return; } if (view === 'page') drawPage(NOW - FIRST, 1); else if (view === 'today') { posters.weather(); drawJump(); } }
 const old = () => +clock() - (wx?.at || 0) > 3 * 36e5;
 async function getWeather() {
   if (phone) return tell({ do: 'weather' });

@@ -114,7 +114,9 @@ function Posters(v, T, on) {
   v.addEventListener('scroll', e => { if (e.target.id === 't1' && step === 'home') seen = e.target.scrollTop; }, { capture: true, passive: true });
   addEventListener('resize', () => $('.ps') && fit());
 
-  return { draw, show(to) { step = to; cur = null; draw(1); }, back() { const root = step === 'list' ? 'order' : 'home'; if (step !== root && step !== 'order') act.go(root); }, kinds: () => (order || T.list.order).filter(q => T.list[q].length), art,
+  return { draw,
+    /* a forecast can land after the page is up. If you're still at the top, tonight's freeze goes first */
+    weather() { if (step === 'home' && !$('.ps [data-a=pick][aria-pressed=true]') && seen < 200) order = null; draw(); }, show(to) { step = to; cur = null; draw(1); }, back() { const root = step === 'list' ? 'order' : 'home'; if (step !== root && step !== 'order') act.go(root); }, kinds: () => (order || T.list.order).filter(q => T.list[q].length), art,
     hop(q) { const e = $('#p-' + q), sc = $('#t1'); if (e) sc.scrollTo({ top: sc.scrollTop + e.getBoundingClientRect().top - sc.getBoundingClientRect().top, behavior: calm() ? 'auto' : 'smooth' }); } };
 }
 if (typeof globalThis !== 'undefined') globalThis.Posters = Posters;

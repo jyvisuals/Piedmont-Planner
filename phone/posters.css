@@ -6,7 +6,7 @@
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* today's date and the weather */
-.ps .hd1{padding:12px 18px 0;border-bottom:3px solid var(--ink);background:var(--sun)}.ps .hd1 h1{font-size:var(--f,4.5rem);white-space:nowrap;padding-bottom:.08em}.ps .hd1.w2{background:#9CC4FF}.ps .hd1.w3{background:#1B3FA8;color:#fff}.ps .hd1>p{font-weight:700;padding:7px 0 12px}
+.ps .hd1{padding:12px 18px 0;border-bottom:3px solid var(--ink);background:var(--sun)}.ps .hd1 h1{font-size:var(--f,4.5rem);white-space:nowrap;padding-bottom:.08em}.ps .hd1.w2{background:#9CC4FF}.ps .hd1.w3{background:#1B3FA8;color:#fff;border-top:3px solid var(--ink)}.ps .hd1>p{font-weight:700;padding:7px 0 12px}
 .ps .wl{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px;padding:5px 0 9px;font-weight:500;line-height:1.25}.ps .wl b{font-weight:800}.ps .wl>span+span{font-weight:800;font-size:1.5rem}
 .ps .hd1>.old{display:inline-block;background:var(--ink);color:#fff;font-weight:800;font-size:1rem;padding:5px 10px 6px;margin:0 0 13px}.ps .hd1.w3>.old{background:var(--sun);color:var(--ink)}
 

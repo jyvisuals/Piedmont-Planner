@@ -30,9 +30,14 @@ struct TodayView: View {
                 .padding(.horizontal, 14).padding(.top, tight ? 9 : 11)
                 .background(plain ? Color.clear : Color(hex: facts.tint))
                 if !plain { Color.ink.frame(height: 2.5) }
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(facts.frost).font(.system(size: 14, weight: .bold)).lineLimit(3).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true).layoutPriority(1)
-                    Text(facts.more).font(.system(size: 12, weight: .medium)).lineLimit(2).minimumScaleFactor(0.9)
+                // The second line only shows if all of it fits.
+                ViewThatFits(in: .vertical) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        frost
+                        Text(facts.more).font(.system(size: 12, weight: .medium)).fixedSize(horizontal: false, vertical: true)
+                    }
+                    frost
+                    Text(facts.frost).font(.system(size: 14, weight: .bold)).lineLimit(3).minimumScaleFactor(0.7)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .padding(.leading, 14).padding(.trailing, 8).padding(.top, 7).padding(.bottom, 6)
@@ -43,6 +48,8 @@ struct TodayView: View {
         .foregroundStyle(plain ? Color.primary : .ink)
         .accessibilityElement(children: .combine)
     }
+
+    private var frost: some View { Text(facts.frost).font(.system(size: 14, weight: .bold)).fixedSize(horizontal: false, vertical: true) }
 }
 
 /// The small widget: the date, the one next job as big as it fits, and the frost line.
@@ -66,7 +73,7 @@ struct NextView: View {
                 .background(plain ? Color.clear : Color(hex: job.color))
                 line
             }
-            Text(facts.frost).font(.system(size: 13, weight: .bold)).lineLimit(2).minimumScaleFactor(0.75)
+            Text(facts.jobs.first?.text == "Cover the beds" ? facts.more : facts.frost).font(.system(size: 13, weight: .bold)).lineLimit(2).minimumScaleFactor(0.75)
                 .padding(.leading, 14).padding(.trailing, 8).padding(.top, 5).padding(.bottom, 9).frame(maxWidth: .infinity, alignment: .leading)
                 .foregroundStyle(plain ? Color.primary : facts.level == 3 ? .white : .ink)
                 .background(plain ? Color.clear : Color.frost(facts.level))
@@ -89,18 +96,17 @@ struct JobsView: View {
             ForEach(Array(facts.jobs.prefix(facts.harvest > 0 ? 2 : 3).enumerated()), id: \.offset) { n, job in
                 if n > 0 { line }
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(job.text).font(.system(size: n == 0 ? 23 : 18, weight: .black)).fontWidth(.compressed).lineLimit(n == 0 && job.note.isEmpty ? 2 : 1).minimumScaleFactor(0.65)
-                    if !job.note.isEmpty { Text(job.note).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.8) }
+                    Text(job.text).font(.system(size: n == 0 ? 23 : 18, weight: .black)).fontWidth(.compressed).lineLimit(n == 0 ? 2 : 1).minimumScaleFactor(0.65)
+                    if n == 0, !job.note.isEmpty { Text(job.note).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.8) }
                 }
                 .padding(.horizontal, 12)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: n == 0 ? nil : 34, maxHeight: n == 0 ? .infinity : 34, alignment: .leading)
                 .background(plain ? Color.clear : Color(hex: job.color))
-                .layoutPriority(n == 0 ? 1 : 0)
             }
             if facts.harvest > 0 {
                 line
                 Text("\(facts.harvest) to pick").font(.system(size: 18, weight: .black)).fontWidth(.compressed)
-                    .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                    .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 34, maxHeight: 34, alignment: .leading)
                     .background(plain ? Color.clear : Color(hex: "#FFC02E"))
             }
         }
