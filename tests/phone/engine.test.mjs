@@ -74,8 +74,20 @@ test('soil: your thermometer first, then the model, then normal', () => {
 });
 test('it says to wait when soil or nights are too cold', () => {
   const t = '2027-04-20T09:00', bean = DATA.PL.find(p => p.n === 'Beans, bush'), tom = DATA.PL.find(p => p.n === 'Tomatoes');
-  assert.match(mk(t, { dirt: { t: 50, at: +new Date(t) } }).wait(bean, 's', mk(t).NOW), /^Wait\. Needs \d+° soil\.$/); assert.equal(mk(t, { dirt: { t: 70, at: +new Date(t) } }).wait(bean, 's', mk(t).NOW), '');
-  assert.match(mk(t, { wx: wx(t, [50, 34, 50]) }).wait(tom, 't', mk(t).NOW), /^Hold off\. 34° tonight\.$/); assert.equal(mk(t, { wx: wx(t, [50, 34, 50]) }).wait(tom, 't', mk(t).NOW + 1), '');
+  assert.match(mk(t, { dirt: { t: 50, at: +new Date(t) } }).wait(bean, 's', mk(t).NOW), /^Soil’s 50°\. Beans want 60°\. Look again this weekend\.$/); assert.equal(mk(t, { dirt: { t: 70, at: +new Date(t) } }).wait(bean, 's', mk(t).NOW), '');
+  assert.match(mk(t, { wx: wx(t, [50, 34, 50]) }).wait(tom, 't', mk(t).NOW), /^34° tonight\. Look again this weekend\.$/); assert.equal(mk(t, { wx: wx(t, [50, 34, 50]) }).wait(tom, 't', mk(t).NOW + 1), '');
+});
+test('peppers and sweet potatoes wait for warm soil and warm nights, but only when there is weather to go by', () => {
+  const t = '2027-05-04T09:00', pl = n => DATA.PL.find(p => p.n === n), w = (lo, soil) => mk(t, { wx: wx(t, Array(9).fill(lo), { soil }) }), ask = (E, n) => E.wait(pl(n), 't', E.NOW);
+  assert.equal(ask(w(58, 60), 'Peppers'), 'Soil’s 60°. Peppers want 65°. Look again this weekend.'); assert.equal(ask(w(49, 67), 'Sweet potatoes'), 'Nights are around 49°. Sweet potatoes like 55°. Look again this weekend.');
+  assert.equal(ask(w(56, 66), 'Peppers'), ''); assert.ok(w(56, 66).cozy(pl('Peppers'))); assert.ok(!w(56, 64).cozy(pl('Peppers'))); assert.ok(!mk(t).cozy(pl('Peppers')));
+  assert.equal(ask(mk(t), 'Peppers'), '', 'no forecast, no made-up reason'); assert.equal(ask(w(49, 58), 'Tomatoes'), '', 'tomatoes only wait out frost, as before'); assert.match(ask(w(35, 58), 'Peppers'), /^35° tonight\./, 'frost comes first');
+});
+test('a week from now is next Saturday, not Saturday', () => {
+  const t = '2027-03-06T09:00', E = mk(t, { wx: wx(t, [50, 50, 50, 50, 50, 50, 50, 50, 21]) }); assert.deepEqual(E.frostSay().slice(0, 2), ['Cover the beds next Saturday night.', 'Down to 21°.']); assert.equal(E.nights()[0].s, 'tonight'); assert.equal(E.nights().filter(n => /next/.test(n.s)).length, 1);
+});
+test('look again never points at a weekend that is still too cold', () => {
+  for (let d = 12; d < 19; d++) { const t = `2027-04-${d}T09:00`, E = mk(t), dow = new Date(t).getDay(); for (let n = 0; n < 9; n++) { const s = E.again(n), sun = dow === 0 ? 0 : 7 - dow, off = /this/.test(s) ? sun : /next/.test(s) ? sun + 7 : 99; assert.ok(off >= n, `${t} ${n} ${s}`); if (dow === 6 || dow === 0) assert.ok(!/this/.test(s), 'on a weekend, look again means the next one'); } }
 });
 test('spring early or late, measured against normal', () => {
   const day = (n, bump) => { const d = new Date(2027, 0, n), E = mk('2027-04-15T09:00'), m = E.normalMean(n + bump); return { d: iso(d), lo: m - 10, hi: m + 10, rain: .1 }; };

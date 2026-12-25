@@ -68,7 +68,7 @@
       const wx = get().wx, o = []; if (!fresh(wx)) return o;
       for (let n = 1; n < 9; n++) {
         const x = wx.days.find(k => k.d === iso(plus(n))); if (!x || x.lo === null || !Number.isFinite(+x.lo)) continue;
-        const eve = plus(n - 1), name = n === 1 ? 'tonight' : DAY[eve.getDay()] + ' night';
+        const eve = plus(n - 1), name = n === 1 ? 'tonight' : (n === 8 ? 'next ' : '') + DAY[eve.getDay()] + ' night';
         o.push({ n, lo: Math.round(+x.lo), s: name, t: name[0].toUpperCase() + name.slice(1), eve: iso(eve) });
       }
       return o;
@@ -125,15 +125,23 @@
     };
     const rain = () => { const wx = get().wx; if (!fresh(wx) || !Array.isArray(wx.past) || wx.past.length < 7) return null; const add = l => Math.round(l.reduce((t, x) => t + (+x.rain || 0), 0) * 10) / 10; return { week: add(wx.past.slice(-7)), next: add(wx.days.filter(x => x.d >= iso(now())).slice(0, 3)) }; };
 
-    /* what stands in the way of planting this today, if anything */
-    const wait = (p, k, a) => {
-      if (a !== NOW) return '';
-      if (k === 't' && TEN.includes(p.n)) { const c = nights().find(n => n.lo <= NIP); if (c) return `Hold off. ${c.lo}° ${c.s}.`; }
-      if (k === 's' && SOIL[p.n] > soilAt(a)) return `Wait. Needs ${SOIL[p.n]}° soil.`;
-      return '';
+    /* peppers and sweet potatoes want warm soil and warm nights, not just no frost. Only checked when there's real weather to check */
+    const HEAT = { 'Peppers': [65, 55], 'Sweet potatoes': [65, 55] };
+    const sevenNights = () => { const N = nights().slice(0, 7); return N.length < 5 ? null : Math.round(N.reduce((t, n) => t + n.lo, 0) / N.length); };
+    const cozy = p => { const h = HEAT[p.n], n = h && sevenNights(); return !!h && n !== null && soilFrom(NOW) !== 'usual soil' && soilAt(NOW) >= h[0] && n >= h[1]; };
+    /* the first weekend at least n days off */
+    const again = (n = 0) => { const d = now().getDay(), off = d === 0 || d === 6, first = off ? 0 : 6 - d, week = off ? (d === 0 ? 6 : 7) : first + 7; return !off && n <= first + 1 ? 'Look again this weekend.' : n <= week + 1 ? 'Look again next weekend.' : `Look again ${doy(dayOfYear(plus(week + 7)))}.`; };
+    /* what stands in the way of planting this today, if anything: a cold night, cold soil or cold nights in a row */
+    const hold = (p, k, a) => {
+      if (a !== NOW) return null; const who = p.n.split(',')[0], many = /s$/.test(who) && who !== 'Asparagus', cold = need => `Soil’s ${soilFrom(NOW) === 'usual soil' ? 'usually ' : ''}${soilAt(NOW)}°. ${who} ${many ? 'want' : 'wants'} ${need}°.`;
+      if (k === 't' && TEN.includes(p.n)) { const N = nights().filter(n => n.lo <= NIP); if (N.length) return { kind: 'frost', say: `${N[0].lo}° ${N[0].s}.`, again: again(N[N.length - 1].n) }; }
+      if (k === 't' && HEAT[p.n]) { const [need, night] = HEAT[p.n], n = sevenNights(); if (soilFrom(NOW) !== 'usual soil' && soilAt(NOW) < need) return { kind: 'soil', say: cold(need), again: again() }; if (n !== null && n < night) return { kind: 'nights', say: `Nights are around ${n}°. ${who} like ${night}°.`, again: again() }; }
+      if (k === 's' && SOIL[p.n] > soilAt(a)) return { kind: 'soil', say: cold(SOIL[p.n]), again: again() };
+      return null;
     };
+    const wait = (p, k, a) => { const h = hold(p, k, a); return h ? `${h.say} ${h.again}` : ''; };
 
-    return { NOW, G, GK, MON, DAY, mod, mo, yr, label, low, from, to, days, cut, doy, iso, plus, planted, setOn, covered, show, byName, say, endOf, nextOf, runs, fromSeed, jobs, anytime, final, hits, did, fresh, nights, shade, normalFrost, frostSay, alerts, reading, modelled, soilAt, soilFrom, normalMean, season, rain, wait, COVER, NIP };
+    return { NOW, G, GK, MON, DAY, mod, mo, yr, label, low, from, to, days, cut, doy, iso, plus, planted, setOn, covered, show, byName, say, endOf, nextOf, runs, fromSeed, jobs, anytime, final, hits, did, fresh, nights, shade, normalFrost, frostSay, alerts, reading, modelled, soilAt, soilFrom, normalMean, season, rain, hold, wait, cozy, again, COVER, NIP };
   }
 
   /* a color for each month, January first */
