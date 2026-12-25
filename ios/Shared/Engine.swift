@@ -29,7 +29,7 @@ final class Engine {
     init?(bundle: Bundle = .main) {
         guard let js = JSContext() else { return nil }
         self.js = js
-        for name in ["data", "engine", "how", "today"] {
+        for name in ["data", "engine", "best", "how", "today"] {
             guard let url = bundle.url(forResource: name, withExtension: "js", subdirectory: "phone"), let code = try? String(contentsOf: url, encoding: .utf8) else { return nil }
             js.evaluateScript(code)
         }

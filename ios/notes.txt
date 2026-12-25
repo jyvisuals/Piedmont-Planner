@@ -1,9 +1,12 @@
-First build. It opens on what you could do today.
+Now it says when a window is at its best, not just open.
 
-Try this outside:
-- Can you read it in full sun?
-- Can you pick a job and tick it with one thumb, or with a dirty one?
-- Turn on frost alerts: tap the weather line, then "Turn on frost alerts."
-- Add the Planner widget to your Home Screen.
+- "Not yet" gathers what a cold night or cold soil is holding back. Tap one to see why. You can still plant it anyway.
+- Best, early and late labels on 12 crops, and a last good day.
+- A nudge when it's time to sow another row of lettuce, beans or carrots.
+- "Next Saturday" now means next Saturday.
 
-Your diary starts empty here. To bring one over: Diary, then "Bring one back."
+None of your planting windows changed, and your diary is untouched.
+
+Try this:
+- Tap a plant under "Not yet." Does it answer what you wanted to know?
+- Is anything it calls early or late wrong for your garden?

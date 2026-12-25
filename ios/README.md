@@ -36,7 +36,7 @@ Plug in your iPhone and press Run. That installs "Planner Dev", with its own dia
 
 | Folder | What's in it |
 | --- | --- |
-| `../phone` | The planner: plants (`data.js`), dates and frost (`engine.js`), today's list (`today.js`), planting steps (`how.js`), pictures (`pics.js`), the start screen (`posters.js`) and the other screens (`app.js`). No build step. |
+| `../phone` | The planner: plants (`data.js`), dates and frost (`engine.js`), the best stretch inside each window (`best.js`), today's list (`today.js`), planting steps (`how.js`), pictures (`pics.js`), the start screen (`posters.js`) and the other screens (`app.js`). No build step. |
 | `App` | The iPhone app: shows the planner, saves the diary, fetches weather, sets alerts |
 | `Shared` | Used by the app and the widget: the saved file, the bridge to `engine.js`, the widget's drawing |
 | `Widget` | The Home Screen and Lock Screen widget |

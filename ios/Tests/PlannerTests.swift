@@ -160,7 +160,7 @@ final class ShelfTests: XCTestCase {
 final class PageTests: XCTestCase {
     @MainActor func testPageFilesStayInTheirFolder() throws {
         let files = PageFiles { "window.__plannerSaved={}" }
-        for name in ["index.html", "style.css", "posters.css", "data.js", "engine.js", "pics.js", "how.js", "today.js", "posters.js", "app.js", "fonts/figtree-latin-700-normal.woff2", "fonts/big-shoulders-display-latin-900-normal.woff2"] {
+        for name in ["index.html", "style.css", "posters.css", "data.js", "engine.js", "best.js", "pics.js", "how.js", "today.js", "posters.js", "app.js", "fonts/figtree-latin-700-normal.woff2", "fonts/big-shoulders-display-latin-900-normal.woff2"] {
             XCTAssertNotNil(files.file(for: URL(string: "planner://app/\(name)")!), name)
         }
         for bad in ["planner://app/../Info.plist", "planner://app/%2e%2e/PlannerInfo.html", "planner://app/missing.js", "https://example.com/index.html"] { XCTAssertNil(files.file(for: URL(string: bad)!), bad) }
